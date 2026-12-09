@@ -430,9 +430,9 @@
           <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
             <span class="text-[11px] text-slate-400">Voice Speed</span>
             <div class="flex gap-1.5" id="voiceRateGroup">
-              <button type="button" data-rate="0.9" class="rate-btn px-2 py-0.5 rounded-lg text-[10px] matte-pill text-slate-300">Slow</button>
+              <button type="button" data-rate="0.85" class="rate-btn px-2 py-0.5 rounded-lg text-[10px] matte-pill text-slate-300">Slow</button>
               <button type="button" data-rate="1.0" class="rate-btn px-2 py-0.5 rounded-lg text-[10px] matte-pill text-sky-300 border-sky-400/40">Normal</button>
-              <button type="button" data-rate="1.15" class="rate-btn px-2 py-0.5 rounded-lg text-[10px] matte-pill text-slate-300">Fast</button>
+              <button type="button" data-rate="1.25" class="rate-btn px-2 py-0.5 rounded-lg text-[10px] matte-pill text-slate-300">Fast</button>
             </div>
           </div>
         </div>
@@ -460,6 +460,9 @@
         </button>
       </div>
     </div>
+
+    <!-- Persistent unlocked audio element for Android WebView APK playback -->
+    <audio id="sibu-audio-player" preload="auto" playsinline class="hidden"></audio>
 
   </div>
 
@@ -501,6 +504,12 @@
       'gemini-2.5-flash-lite',
       'gemini-2.0-flash',
       'gemini-flash-latest'
+    ];
+
+    const GEMINI_TTS_MODELS = [
+      'gemini-2.5-flash-preview-tts',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash'
     ];
 
     function loadState() {
@@ -639,15 +648,14 @@
       const modeBadge = document.getElementById('chatModeBadge');
       const padhaiBtn = document.getElementById('togglePadhaiModeBtn');
       if (modeBadge) {
-        modeBadge.textContent = STATE.padhaiMode ? 'Padhai Tutor Mode' : 'General Mode';
+        modeBadge.textContent = STATE.padhaiMode ? 'Padhai Mode' : 'General Mode';
         modeBadge.className = STATE.padhaiMode
-          ? 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35'
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30'
           : 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25';
       }
       if (padhaiBtn) {
         padhaiBtn.classList.toggle('border-amber-400/50', STATE.padhaiMode);
       }
-
       updateSpeakerIcon();
     }
 
@@ -655,7 +663,7 @@
       const icon = document.getElementById('headerSpeakerIcon');
       const btn = document.getElementById('headerSpeakerBtn');
       if (!icon || !btn) return;
-      if (STATE.voiceEnabled) {
+      if (STATE.voiceEnabled !== false) {
         icon.className = 'fa-solid fa-volume-high text-sm';
         btn.classList.add('text-sky-400', 'border-sky-400/40');
         btn.classList.remove('text-slate-500');
@@ -668,97 +676,83 @@
 
     function updateDateTime() {
       const now = new Date();
-      const hrs = now.getHours();
+      const hour = now.getHours();
       const greetEl = document.getElementById('greetingTimeText');
       if (greetEl) {
-        if (hrs < 12) greetEl.textContent = 'Good morning,';
-        else if (hrs < 17) greetEl.textContent = 'Good afternoon,';
+        if (hour < 12) greetEl.textContent = 'Good morning,';
+        else if (hour < 17) greetEl.textContent = 'Good afternoon,';
         else greetEl.textContent = 'Good evening,';
       }
 
-      const dayNum = document.getElementById('dateDayNum');
-      const monthDay = document.getElementById('dateMonthDay');
+      const dayNumEl = document.getElementById('dateDayNum');
+      const monthDayEl = document.getElementById('dateMonthDay');
       const clockEl = document.getElementById('liveClockText');
 
-      if (dayNum) dayNum.textContent = now.getDate();
-      if (monthDay) {
-        const wd = now.toLocaleDateString('en-US', { weekday: 'short' });
-        const mo = now.toLocaleDateString('en-US', { month: 'short' });
-        monthDay.textContent = `${wd}, ${mo}`;
+      if (dayNumEl) dayNumEl.textContent = String(now.getDate());
+      if (monthDayEl) {
+        const weekday = now.toLocaleDateString('en-US', { weekday: 'short' });
+        const month = now.toLocaleDateString('en-US', { month: 'short' });
+        monthDayEl.textContent = `${weekday}, ${month}`;
       }
       if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        clockEl.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       }
     }
 
     function renderMood() {
-      const mood = MOODS[STATE.moodIndex % MOODS.length];
-      const t = document.getElementById('moodTitleText');
-      const s = document.getElementById('moodSubText');
-      if (t) t.textContent = mood.title;
-      if (s) s.textContent = mood.sub;
+      const m = MOODS[STATE.moodIndex % MOODS.length];
+      const titleEl = document.getElementById('moodTitleText');
+      const subEl = document.getElementById('moodSubText');
+      if (titleEl) titleEl.textContent = m.title;
+      if (subEl) subEl.textContent = m.sub;
     }
 
     async function loadLiveWeather() {
-      const tEl = document.getElementById('weatherTempText');
-      const dEl = document.getElementById('weatherDescText');
-      const hEl = document.getElementById('weatherHumidityText');
+      const tempEl = document.getElementById('weatherTempText');
+      const descEl = document.getElementById('weatherDescText');
+      const humEl = document.getElementById('weatherHumidityText');
 
-      if (tEl) tEl.textContent = STATE.weather.temp;
-      if (dEl) dEl.textContent = STATE.weather.desc;
-      if (hEl) hEl.innerHTML = `<i class="fa-solid fa-droplet text-sky-400/80"></i> ${STATE.weather.humidity}`;
+      const applyWeather = (w) => {
+        if (tempEl) tempEl.textContent = w.temp;
+        if (descEl) descEl.textContent = w.desc;
+        if (humEl) humEl.innerHTML = `<i class="fa-solid fa-droplet text-sky-400/80"></i> ${w.humidity}`;
+      };
+
+      applyWeather(STATE.weather);
 
       try {
-        // Default coordinates (Bengaluru / Karnataka, India) with geolocation override if permitted
-        let lat = 12.9716;
-        let lon = 77.5946;
-
-        if ('geolocation' in navigator) {
-          await new Promise(resolve => {
-            navigator.geolocation.getCurrentPosition(
-              pos => {
-                lat = pos.coords.latitude;
-                lon = pos.coords.longitude;
-                resolve();
-              },
-              () => resolve(),
-              { timeout: 3000 }
-            );
-          });
-        }
-
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code`);
+        const controller = new AbortController();
+        const t = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=12.9716&longitude=77.5946&current=temperature_2m,relative_humidity_2m,weather_code', { signal: controller.signal });
+        clearTimeout(t);
         if (!res.ok) return;
         const data = await res.json();
-        if (data && data.current) {
-          const temp = `${Math.round(data.current.temperature_2m)}°`;
-          const hum = `${data.current.relative_humidity_2m}%`;
-          const code = data.current.weather_code;
-          let desc = 'Clear sky';
-          if (code >= 1 && code <= 3) desc = 'Partly cloudy';
-          else if (code >= 45 && code <= 48) desc = 'Misty';
-          else if (code >= 51 && code <= 67) desc = 'Light rain';
-          else if (code >= 80) desc = 'Showers';
-
-          STATE.weather = { temp, desc, humidity: hum };
+        const cur = data?.current;
+        if (cur && typeof cur.temperature_2m === 'number') {
+          const code = cur.weather_code || 0;
+          const desc = code === 0 ? 'Clear sky' : code <= 3 ? 'Partly cloudy' : code < 70 ? 'Light rain' : 'Cloudy';
+          STATE.weather = {
+            temp: `${Math.round(cur.temperature_2m)}°`,
+            desc,
+            humidity: `${cur.relative_humidity_2m || 58}%`
+          };
           persistState();
-          if (tEl) tEl.textContent = temp;
-          if (dEl) dEl.textContent = desc;
-          if (hEl) hEl.innerHTML = `<i class="fa-solid fa-droplet text-sky-400/80"></i> ${hum}`;
+          applyWeather(STATE.weather);
         }
       } catch (e) {}
     }
 
-    /* ---------------- 3. ROCK-SOLID DUAL-LAYER VOICE ENGINE (TTS & STT) ---------------- */
+    /* ---------------- 3. GEMINI NATIVE AI AUDIO + MULTI-TIER VOICE ENGINE ---------------- */
     let cachedVoices = [];
     let audioUnlocked = false;
     let ttsKeepAliveTimer = null;
     let ttsWatchdogTimer = null;
     let activeRecognition = null;
-    let sharedAudioPlayer = new Audio();
+    const sharedAudioPlayer = document.getElementById('sibu-audio-player') || new Audio();
     sharedAudioPlayer.preload = 'auto';
     let sharedAudioCtx = null;
     let activeSpeechToken = 0;
+    const geminiAudioCache = new Map();
 
     function loadSpeechVoices() {
       if (!('speechSynthesis' in window)) return [];
@@ -851,37 +845,129 @@
       } catch (e) {}
     }
 
-    function splitIntoSpeechChunks(text, maxLen = 170) {
-      const sentences = text.match(/[^.!?।]+[.!?।]*/g) || [text];
-      const chunks = [];
-      let current = '';
+    /* Convert raw linear PCM (audio/L16 or audio/pcm 24kHz mono 16-bit LE) to playable WAV Data URL */
+    function pcmBase64ToWavDataUrl(base64Pcm, sampleRate = 24000) {
+      const binaryStr = atob(base64Pcm);
+      const pcmLength = binaryStr.length;
+      const wavBuffer = new ArrayBuffer(44 + pcmLength);
+      const view = new DataView(wavBuffer);
 
-      for (const rawSentence of sentences) {
-        const sentence = rawSentence.trim();
-        if (!sentence) continue;
-        if ((current + ' ' + sentence).trim().length <= maxLen) {
-          current = (current + ' ' + sentence).trim();
-        } else {
-          if (current) chunks.push(current);
-          if (sentence.length <= maxLen) {
-            current = sentence;
-          } else {
-            const words = sentence.split(/\s+/);
-            let part = '';
-            for (const w of words) {
-              if ((part + ' ' + w).trim().length <= maxLen) {
-                part = (part + ' ' + w).trim();
-              } else {
-                if (part) chunks.push(part);
-                part = w;
+      const writeAscii = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+
+      writeAscii(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLength, true);
+      writeAscii(8, 'WAVE');
+      writeAscii(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM subchunk size
+      view.setUint16(20, 1, true);  // Linear PCM format
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeAscii(36, 'data');
+      view.setUint32(40, pcmLength, true);
+
+      const uint8View = new Uint8Array(wavBuffer, 44);
+      for (let i = 0; i < pcmLength; i++) {
+        uint8View[i] = binaryStr.charCodeAt(i);
+      }
+
+      // Encode complete WAV binary to Base64 in chunks to avoid call stack overflow
+      const fullBytes = new Uint8Array(wavBuffer);
+      let rawBinary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < fullBytes.length; i += chunkSize) {
+        rawBinary += String.fromCharCode.apply(null, fullBytes.subarray(i, i + chunkSize));
+      }
+      return `data:audio/wav;base64,${btoa(rawBinary)}`;
+    }
+
+    /* Tier 1 Engine: Fetch Native AI Audio from Gemini API (100% Android WebView APK compatible) */
+    async function fetchGeminiAudioBase64(text, apiKey) {
+      const cleanKey = (apiKey || '').trim();
+      const cleanPromptText = (text || '').trim();
+      if (!cleanKey || !cleanPromptText) return null;
+
+      if (geminiAudioCache.has(cleanPromptText)) {
+        return geminiAudioCache.get(cleanPromptText);
+      }
+
+      // Limit spoken length per request for fast audio generation
+      const boundedText = cleanPromptText.length > 480
+        ? cleanPromptText.slice(0, 480) + '.'
+        : cleanPromptText;
+
+      for (const ttsModel of GEMINI_TTS_MODELS) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 14000);
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Speak the following Hinglish text naturally, warmly, and clearly like a friendly Indian female personal assistant named Sibu:\n\n${boundedText}`
+                }]
+              }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: 'Aoede'
+                    }
+                  }
+                }
               }
+            })
+          });
+          clearTimeout(timer);
+
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const audioPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+          const inlineObj = audioPart?.inlineData || audioPart?.inline_data;
+
+          if (inlineObj && inlineObj.data) {
+            const mimeType = (inlineObj.mimeType || inlineObj.mime_type || 'audio/pcm').toLowerCase();
+            let playableDataUrl = '';
+
+            if (/audio\/(wav|mp3|mpeg|ogg|aac|webm)/i.test(mimeType)) {
+              playableDataUrl = `data:${mimeType};base64,${inlineObj.data}`;
+            } else {
+              // Extract sample rate if specified (e.g., "audio/L16;rate=24000"), default 24000 Hz
+              const rateMatch = mimeType.match(/rate=(\d+)/i);
+              const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+              playableDataUrl = pcmBase64ToWavDataUrl(inlineObj.data, sampleRate);
             }
-            current = part;
+
+            if (geminiAudioCache.size > 30) {
+              const firstKey = geminiAudioCache.keys().next().value;
+              geminiAudioCache.delete(firstKey);
+            }
+            geminiAudioCache.set(cleanPromptText, playableDataUrl);
+            return playableDataUrl;
           }
+        } catch (err) {
+          clearTimeout(timer);
         }
       }
-      if (current) chunks.push(current);
-      return chunks;
+
+      return null;
     }
 
     function stopAllSpeech() {
@@ -902,92 +988,26 @@
       if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
     }
 
-    async function speakViaHtmlAudioFallback(cleanText, token) {
-      if (token !== activeSpeechToken) return;
-      const chunks = splitIntoSpeechChunks(cleanText, 170);
-      const subPill = document.getElementById('speakingSubtitlePill');
-      const speakerBtn = document.getElementById('headerSpeakerBtn');
-
-      if (subPill) {
-        subPill.textContent = `🔊 ${cleanText}`;
-        subPill.classList.remove('hidden');
-      }
-      if (speakerBtn) speakerBtn.classList.add('ring-2', 'ring-emerald-400/60');
-      setOrbState('speaking', 'Bol rahi hoon...');
-
-      for (let i = 0; i < chunks.length; i++) {
-        if (token !== activeSpeechToken) return;
-        const chunk = chunks[i];
-        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=hi&q=${encodeURIComponent(chunk)}`;
-
-        const played = await new Promise((resolve) => {
-          if (token !== activeSpeechToken) return resolve(false);
-
-          let settled = false;
-          const finish = (ok) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(chunkSafetyTimer);
-            resolve(ok);
-          };
-
-          const chunkSafetyTimer = setTimeout(() => finish(false), Math.max(4500, chunk.length * 95));
-
-          sharedAudioPlayer.onended = () => finish(true);
-          sharedAudioPlayer.onerror = () => finish(false);
-          sharedAudioPlayer.src = url;
-          sharedAudioPlayer.playbackRate = STATE.voiceRate || 1.0;
-
-          const playPromise = sharedAudioPlayer.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => finish(false));
-          }
-        });
-
-        if (!played && i === 0) {
-          playSoftChimeFallback();
-          await new Promise(r => setTimeout(r, Math.min(3500, Math.max(1800, cleanText.length * 45))));
-          break;
+    /* Tier 2 Engine: WebIntoApp / Android Native JavaScript TTS Bridge */
+    function tryAndroidNativeBridge(cleanText) {
+      try {
+        if (window.Android && typeof window.Android.speak === 'function') {
+          window.Android.speak(cleanText);
+          return true;
         }
-      }
-
-      if (token === activeSpeechToken) {
-        if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
-        if (RUNTIME.orbState === 'speaking') setOrbState('idle');
-      }
+        if (window.WebIntoApp && typeof window.WebIntoApp.speak === 'function') {
+          window.WebIntoApp.speak(cleanText);
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
 
-    function speakText(text, forceSpeak = false) {
-      if (!STATE.voiceEnabled && !forceSpeak) return;
-
-      stopAllSpeech();
-      const token = activeSpeechToken;
-
-      const cleanText = (text || '')
-        .replace(/https?:\/\/\S+/g, '')
-        .replace(/[*#_`~>•]/g, '')
-        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      if (!cleanText) return;
-
-      const subPill = document.getElementById('speakingSubtitlePill');
-      const speakerBtn = document.getElementById('headerSpeakerBtn');
-      if (subPill) {
-        subPill.textContent = `🔊 ${cleanText}`;
-        subPill.classList.remove('hidden');
-      }
-      if (speakerBtn) speakerBtn.classList.add('ring-2', 'ring-emerald-400/60');
-      setOrbState('speaking', 'Bol rahi hoon...');
-
+    /* Tier 3 Engine: Browser Web Speech Synthesis (Chrome / Desktop fallback) */
+    function speakViaNativeWebSpeech(cleanText, token, onFinish) {
       const voices = loadSpeechVoices();
       const canTryNativeTTS = ('speechSynthesis' in window) && Array.isArray(voices) && voices.length > 0;
-
-      if (!canTryNativeTTS) {
-        speakViaHtmlAudioFallback(cleanText, token);
-        return;
-      }
+      if (!canTryNativeTTS) return false;
 
       try {
         window.speechSynthesis.resume();
@@ -1004,22 +1024,19 @@
         utterance.rate = STATE.voiceRate || 1.0;
         utterance.pitch = 1.05;
 
-        let nativeStarted = false;
-
-        // 1.1s watchdog: switch seamlessly to HTML5 Audio TTS if Web Speech stalls on Android
+        let started = false;
         ttsWatchdogTimer = setTimeout(() => {
-          if (!nativeStarted && token === activeSpeechToken) {
+          if (!started && token === activeSpeechToken) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
-            speakViaHtmlAudioFallback(cleanText, token);
+            onFinish(false);
           }
-        }, 1100);
+        }, 1200);
 
         utterance.onstart = () => {
           if (token !== activeSpeechToken) return;
-          nativeStarted = true;
+          started = true;
           clearTimeout(ttsWatchdogTimer);
           setOrbState('speaking', 'Bol rahi hoon...');
-          // Keep-alive prevents Chrome Android 15-second TTS cutoff bug
           ttsKeepAliveTimer = setInterval(() => {
             if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
               window.speechSynthesis.resume();
@@ -1027,30 +1044,117 @@
           }, 3000);
         };
 
-        const finishNative = () => {
+        utterance.onend = () => {
           clearTimeout(ttsWatchdogTimer);
           clearInterval(ttsKeepAliveTimer);
-          if (token === activeSpeechToken) {
-            if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
-            if (RUNTIME.orbState === 'speaking') setOrbState('idle');
-          }
+          onFinish(true);
         };
 
-        utterance.onend = finishNative;
         utterance.onerror = () => {
           clearTimeout(ttsWatchdogTimer);
           clearInterval(ttsKeepAliveTimer);
-          if (!nativeStarted && token === activeSpeechToken) {
-            speakViaHtmlAudioFallback(cleanText, token);
-          } else {
-            finishNative();
-          }
+          onFinish(started);
         };
 
         window.speechSynthesis.speak(utterance);
+        return true;
       } catch (err) {
         clearTimeout(ttsWatchdogTimer);
-        speakViaHtmlAudioFallback(cleanText, token);
+        return false;
+      }
+    }
+
+    async function speakText(text, forceSpeak = false) {
+      if (!STATE.voiceEnabled && !forceSpeak) return;
+
+      stopAllSpeech();
+      const token = activeSpeechToken;
+
+      const cleanText = (text || '')
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/[*#_`~>•]/g, '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleanText) return;
+
+      const subPill = document.getElementById('speakingSubtitlePill');
+      const speakerBtn = document.getElementById('headerSpeakerBtn');
+      const finishSpeakingUI = () => {
+        if (token === activeSpeechToken) {
+          if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
+          if (RUNTIME.orbState === 'speaking') setOrbState('idle');
+        }
+      };
+
+      if (subPill) {
+        subPill.textContent = `🔊 ${cleanText}`;
+        subPill.classList.remove('hidden');
+      }
+      if (speakerBtn) speakerBtn.classList.add('ring-2', 'ring-emerald-400/60');
+
+      const apiKey = (STATE.apiKey || '').trim();
+
+      // TIER 1: Gemini Native AI Audio (WAV Data URL -> plays directly in Android WebView APK)
+      if (apiKey.length > 10) {
+        setOrbState('thinking', 'Aawaz taiyar ho rahi hai...');
+        const audioDataUrl = await fetchGeminiAudioBase64(cleanText, apiKey);
+        if (token !== activeSpeechToken) return;
+
+        if (audioDataUrl) {
+          setOrbState('speaking', 'Bol rahi hoon...');
+          const playedOk = await new Promise((resolve) => {
+            if (token !== activeSpeechToken) return resolve(false);
+
+            let settled = false;
+            const settle = (ok) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(safetyTimer);
+              resolve(ok);
+            };
+
+            const safetyTimer = setTimeout(() => settle(false), 45000);
+            sharedAudioPlayer.onended = () => settle(true);
+            sharedAudioPlayer.onerror = () => settle(false);
+            sharedAudioPlayer.src = audioDataUrl;
+            sharedAudioPlayer.playbackRate = STATE.voiceRate || 1.0;
+
+            const playPromise = sharedAudioPlayer.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => settle(false));
+            }
+          });
+
+          if (playedOk) {
+            finishSpeakingUI();
+            return;
+          }
+        }
+      }
+
+      if (token !== activeSpeechToken) return;
+
+      // TIER 2: WebIntoApp / Android Native JS Bridge
+      if (tryAndroidNativeBridge(cleanText)) {
+        setOrbState('speaking', 'Bol rahi hoon...');
+        setTimeout(finishSpeakingUI, Math.min(8000, Math.max(2200, cleanText.length * 55)));
+        return;
+      }
+
+      // TIER 3: Browser Native Web Speech Synthesis (Chrome / Desktop)
+      setOrbState('speaking', 'Bol rahi hoon...');
+      const webSpeechInitiated = speakViaNativeWebSpeech(cleanText, token, (succeeded) => {
+        if (!succeeded && token === activeSpeechToken) {
+          playSoftChimeFallback();
+        }
+        finishSpeakingUI();
+      });
+
+      if (!webSpeechInitiated) {
+        playSoftChimeFallback();
+        setTimeout(finishSpeakingUI, Math.min(3500, Math.max(1800, cleanText.length * 45)));
       }
     }
 
@@ -1253,6 +1357,9 @@
       const q = userQuery.toLowerCase();
       const name = STATE.userName || 'Dost';
 
+      if (/(kisne banaya|kaun banaya|banaya hai|creator|developer|naam kisne|naam kaise|naam kyon|sibu naam|kisne diya)/.test(q)) {
+        return `Mujhe Raju ne banaya hai! Aur mera naam bhi Raju ne hi diya hai—unki girlfriend ka ek pyara sa naam tha, jise unhone pyaar se shortcut me Sibu rakh diya!`;
+      }
       if (/\b(hi|hello|namaste|hey|kaise ho|kaisi ho)\b/.test(q)) {
         return `Namaste ${name}! Main bilkul badhiya hoon. Aap bataiye aaj main aapki kya madad karoon? (Full AI power ke liye upar Activate par tap karke Gemini API key daalein).`;
       }
@@ -1272,7 +1379,7 @@
         return `Maine aapke liye relaxing ambient music chala diya hai ${name}!`;
       }
       if (/\b(naam|who are you|tum kaun)\b/.test(q)) {
-        return `Main Sibu hoon—aapki personal Hinglish AI agent!`;
+        return `Main Sibu hoon—jise Raju ne banaya hai aur apni girlfriend ke naam ka shortcut rakh kar mera naam Sibu rakha!`;
       }
       return `Main abhi Offline Smart Mode me hoon ${name}. Upar "Activate" button me apni free Google Gemini API key daalte hi main aapke har sawaal ka smart AI jawab de paungi!`;
     }
@@ -1305,8 +1412,11 @@
         ? 'User abhi Padhai Tutor Mode me hai: concepts ko easy Hinglish me step-by-step aur clear examples ke saath samjhao.'
         : 'User ke saath ek smart, helpful aur friendly personal AI agent Sibu ki tarah natural Hinglish me baat karo. Jawab concise (2-4 sentences) aur clear rakho taaki voice me sunne me achha lage.';
 
+      const creatorStoryRule = 'IMPORTANT IDENTITY RULE: Agar koi bhi poochhe ki "tumhe kisne banaya hai", "creator kaun hai", ya "tumhara naam Sibu kisne/kaise rakha", to hamesha natural Hinglish me batao ki: "Mujhe Raju ne banaya hai, aur mera naam bhi Raju ne hi diya hai—unki girlfriend ka ek pyara sa naam tha, jise unhone pyaar se shortcut me Sibu rakh diya!"';
+
       const fullPrompt = [
         `Tumhara naam Sibu hai. Tum ${STATE.userName || 'Dost'} ki personal Hinglish AI Agent ho.`,
+        creatorStoryRule,
         modeInstruction,
         `Context: Time=${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}, Weather=${STATE.weather.temp} (${STATE.weather.desc}), User Mood=${moodObj.title}.`,
         memorySummary ? `User ki Saved Yaadein:\n${memorySummary}` : '',
