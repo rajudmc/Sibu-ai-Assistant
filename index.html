@@ -38,32 +38,32 @@
       font-family: 'Space Grotesk', sans-serif;
     }
 
-    /* Subtle tactical grid backdrop */
+    /* Executive Obsidian & Platinum Grid Backdrop */
     .agent-grid-bg {
       background-color: #05070B;
       background-image:
-        radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.11), transparent 55%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+        radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.12), transparent 55%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
       background-size: 100% 100%, 26px 26px, 26px 26px;
     }
 
-    /* Sleek dark matte surface cards */
+    /* Sleek Dark Matte Surface Cards */
     .matte-card {
-      background: linear-gradient(160deg, rgba(16, 22, 34, 0.92), rgba(10, 14, 22, 0.96));
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      background: linear-gradient(160deg, rgba(16, 22, 34, 0.94), rgba(10, 14, 22, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .matte-pill {
-      background: rgba(15, 21, 33, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 21, 33, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       transition: all 0.2s ease;
     }
 
     .matte-pill:active {
       transform: scale(0.96);
-      border-color: rgba(56, 189, 248, 0.45);
+      border-color: rgba(56, 189, 248, 0.5);
     }
 
     /* Reactive Orb Outer Pulse Ring */
@@ -74,14 +74,14 @@
     }
 
     .orb-shell.orb-listening {
-      box-shadow: 0 0 38px rgba(56, 189, 248, 0.35), inset 0 0 20px rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 38px rgba(56, 189, 248, 0.38), inset 0 0 20px rgba(56, 189, 248, 0.22);
     }
 
     .orb-shell.orb-speaking {
-      box-shadow: 0 0 42px rgba(16, 185, 129, 0.42), inset 0 0 22px rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 42px rgba(16, 185, 129, 0.45), inset 0 0 22px rgba(16, 185, 129, 0.25);
     }
 
-    /* Custom slim scrollbar for inner views */
+    /* Custom Slim Scrollbar for Inner Views */
     .custom-scroll {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -91,15 +91,15 @@
       width: 3px;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.24);
       border-radius: 999px;
     }
 
-    /* Active bottom nav indicator */
+    /* Active Bottom Nav Indicator */
     .nav-btn.active {
       background: rgba(56, 189, 248, 0.14);
       color: #38BDF8;
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
   </style>
 </head>
@@ -143,7 +143,7 @@
         </div>
         <div class="min-w-0">
           <p id="statusTitle" class="text-xs font-semibold text-slate-100 truncate">Offline Smart Mode • API Key Daalein</p>
-          <p id="statusSubtitle" class="text-[10px] text-slate-400 truncate">Full AI chat, vision scan & smart voice ke liye</p>
+          <p id="statusSubtitle" class="text-[10px] text-slate-400 truncate">Full AI chat, vision scan & natural voice ke liye</p>
         </div>
       </div>
       <button id="bannerActionBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-300 text-[11px] font-semibold">
@@ -182,12 +182,17 @@
           <canvas id="neuralOrbCanvas" class="w-full h-full rounded-full block"></canvas>
         </button>
 
+        <!-- One-Tap Startup Voice Greeting Pill (Triggers on first tap anywhere or button tap) -->
+        <button id="startupGreetPill" type="button" class="mt-2 px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-[11px] font-semibold text-sky-200 shadow-lg shadow-sky-500/15 flex items-center gap-1.5 animate-pulse active:scale-95 transition">
+          <span>🔊 Tap karein: Sibu ko sunne ke liye</span>
+        </button>
+
         <!-- Agent State Subtitle -->
         <p id="orbStatusLabel" class="mt-1.5 text-[11px] font-medium text-slate-400 tracking-wide text-center px-4 truncate max-w-full">
           Tap orb to talk • Sibu ready hai
         </p>
 
-        <!-- Live Speaking Subtitle Pill (Shows exact spoken words) -->
+        <!-- Live Speaking Subtitle Pill -->
         <div id="speakingSubtitlePill" class="hidden mt-1.5 px-3.5 py-1 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-medium text-emerald-100 max-w-[94%] text-center leading-snug shadow-lg line-clamp-2">
         </div>
       </div>
@@ -235,7 +240,7 @@
             <p id="dateDayNum" class="font-display text-lg font-bold text-slate-100 leading-none">9</p>
             <p id="dateMonthDay" class="text-[10px] text-slate-300 truncate mt-1">Wed, Dec</p>
           </div>
-          <p id="liveClockText" class="text-[9px] text-slate-400 font-medium">07:34 PM</p>
+          <p id="liveClockText" class="text-[9px] text-slate-400 font-medium">07:56 PM</p>
         </div>
 
         <!-- Mood Card -->
@@ -461,7 +466,7 @@
       </div>
     </div>
 
-    <!-- Persistent unlocked audio element for Android WebView APK playback -->
+    <!-- Persistent Unlocked Audio Element for Android WebView APK Playback -->
     <audio id="sibu-audio-player" preload="auto" playsinline class="hidden"></audio>
 
   </div>
@@ -469,7 +474,7 @@
   <!-- ==================== COMPLETE APPLICATION LOGIC ==================== -->
   <script>
     /* ---------------- 1. PERSISTENT APPLICATION STATE ---------------- */
-    const STORAGE_KEY = 'sibu_agent_state_v2';
+    const STORAGE_KEY = 'sibu_agent_state_v3';
 
     const DEFAULT_STATE = {
       userName: 'Dost',
@@ -486,7 +491,7 @@
       chatHistory: [
         {
           role: 'assistant',
-          text: 'Namaste Dost! Main Sibu hoon, aapki personal Hinglish AI assistant. Mujhse bolkar ya likhkar kuch bhi poochho!',
+          text: 'Hello, main Sibu hoon, aapki kya madad kar sakta hoon? Mujhse bolkar ya likhkar kuch bhi poochho!',
           time: 'Abhi'
         }
       ]
@@ -499,18 +504,13 @@
       { title: 'Curious', sub: 'Seekhne ko' }
     ];
 
-    const GEMINI_MODELS = [
+    const GEMINI_TEXT_MODELS = [
       'gemini-3.5-flash-lite',
-      'gemini-2.5-flash-lite',
-      'gemini-2.0-flash',
-      'gemini-flash-latest'
-    ];
-
-    const GEMINI_TTS_MODELS = [
-      'gemini-2.5-flash-preview-tts',
       'gemini-2.5-flash',
       'gemini-2.0-flash'
     ];
+
+    const STARTUP_GREETING_TEXT = 'Hello, main Sibu hoon, aapki kya madad kar sakta hoon?';
 
     function loadState() {
       try {
@@ -520,6 +520,7 @@
         return {
           ...DEFAULT_STATE,
           ...parsed,
+          weather: { ...DEFAULT_STATE.weather, ...(parsed.weather || {}) },
           memories: Array.isArray(parsed.memories) && parsed.memories.length ? parsed.memories : DEFAULT_STATE.memories,
           chatHistory: Array.isArray(parsed.chatHistory) && parsed.chatHistory.length ? parsed.chatHistory : DEFAULT_STATE.chatHistory
         };
@@ -536,15 +537,15 @@
       } catch (e) {}
     }
 
+    /* ---------------- 2. RUNTIME UI & TELEMETRY HELPERS ---------------- */
     const RUNTIME = {
       activeTab: 'home',
       orbState: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking'
-      isBusy: false,
-      musicPlaying: false,
-      musicTimer: null
+      audioEnergy: 0,
+      isMusicPlaying: false,
+      musicNodes: null
     };
 
-    /* ---------------- 2. UI HELPERS & NAVIGATION ---------------- */
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
@@ -563,107 +564,86 @@
         .replace(/"/g, '&quot;');
     }
 
-    function switchTab(tabName) {
-      RUNTIME.activeTab = tabName;
-      const views = ['home', 'scan', 'yaadein', 'chat'];
-      views.forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.toggle('hidden', v !== tabName);
-      });
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
-      });
-
-      if (tabName === 'chat') renderChat();
-      if (tabName === 'yaadein') renderMemories();
+    function getCurrentTimeLabel() {
+      return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function setOrbState(newState, customLabel = '') {
-      RUNTIME.orbState = newState;
-      const orbShell = document.getElementById('orbTapTrigger');
-      const statusLabel = document.getElementById('orbStatusLabel');
-      const micIcon = document.getElementById('bottomMicIcon');
-      const coreDot = document.getElementById('headerCoreDot');
-      const subPill = document.getElementById('speakingSubtitlePill');
+    function updateDateTime() {
+      const now = new Date();
+      const hour = now.getHours();
+      let greet = 'Good evening,';
+      if (hour < 12) greet = 'Good morning,';
+      else if (hour < 17) greet = 'Good afternoon,';
 
-      if (!orbShell || !statusLabel) return;
+      const greetEl = document.getElementById('greetingTimeText');
+      const nameEl = document.getElementById('greetingUserName');
+      const dayNumEl = document.getElementById('dateDayNum');
+      const monthDayEl = document.getElementById('dateMonthDay');
+      const clockEl = document.getElementById('liveClockText');
 
-      orbShell.classList.remove('orb-listening', 'orb-speaking');
-
-      if (newState === 'listening') {
-        orbShell.classList.add('orb-listening');
-        statusLabel.textContent = customLabel || 'Sun rahi hoon... boliye dost';
-        statusLabel.className = 'mt-1.5 text-[11px] font-semibold text-sky-300 tracking-wide text-center px-4 truncate max-w-full';
-        if (micIcon) micIcon.className = 'fa-solid fa-wave-square text-base text-emerald-400 animate-pulse';
-        if (coreDot) coreDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
-      } else if (newState === 'thinking') {
-        orbShell.classList.add('orb-listening');
-        statusLabel.textContent = customLabel || 'Soch rahi hoon...';
-        statusLabel.className = 'mt-1.5 text-[11px] font-semibold text-amber-300 tracking-wide text-center px-4 truncate max-w-full';
-        if (coreDot) coreDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-      } else if (newState === 'speaking') {
-        orbShell.classList.add('orb-speaking');
-        statusLabel.textContent = customLabel || 'Bol rahi hoon...';
-        statusLabel.className = 'mt-1.5 text-[11px] font-semibold text-emerald-300 tracking-wide text-center px-4 truncate max-w-full';
-        if (coreDot) coreDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-      } else {
-        statusLabel.textContent = customLabel || 'Tap orb to talk • Sibu ready hai';
-        statusLabel.className = 'mt-1.5 text-[11px] font-medium text-slate-400 tracking-wide text-center px-4 truncate max-w-full';
-        if (micIcon) micIcon.className = 'fa-solid fa-microphone text-base';
-        if (coreDot) coreDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
-        if (subPill) subPill.classList.add('hidden');
+      if (greetEl) greetEl.textContent = greet;
+      if (nameEl) nameEl.textContent = STATE.userName || 'Dost';
+      if (dayNumEl) dayNumEl.textContent = now.getDate();
+      if (monthDayEl) {
+        monthDayEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short' });
+      }
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
       }
     }
 
-    function updateStatusUI() {
-      const hasKey = Boolean(STATE.apiKey && STATE.apiKey.trim().length > 10);
-      const statusTitle = document.getElementById('statusTitle');
-      const statusSub = document.getElementById('statusSubtitle');
-      const statusIconBox = document.getElementById('statusIconBox');
-      const statusIcon = document.getElementById('statusIcon');
-      const bannerBtn = document.getElementById('bannerActionBtn');
-      const energyVal = document.getElementById('energyValueText');
-      const userGreeting = document.getElementById('greetingUserName');
+    function renderMood() {
+      const m = MOODS[STATE.moodIndex % MOODS.length] || MOODS[0];
+      const tEl = document.getElementById('moodTitleText');
+      const sEl = document.getElementById('moodSubText');
+      if (tEl) tEl.textContent = m.title;
+      if (sEl) sEl.textContent = m.sub;
+    }
 
-      if (userGreeting) userGreeting.textContent = STATE.userName || 'Dost';
+    async function loadLiveWeather() {
+      const tempEl = document.getElementById('weatherTempText');
+      const descEl = document.getElementById('weatherDescText');
+      const humEl = document.getElementById('weatherHumidityText');
 
-      if (hasKey) {
-        statusTitle.textContent = 'Sibu Pro Active • Unlimited AI';
-        statusSub.textContent = `Connected (${STATE.activeModel}) • Voice & Vision Ready`;
-        statusIconBox.className = 'w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0';
-        statusIcon.className = 'fa-solid fa-shield-check text-xs';
-        bannerBtn.innerHTML = 'Manage <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>';
-        if (energyVal) energyVal.textContent = 'Pro ∞';
-      } else {
-        statusTitle.textContent = 'Offline Smart Mode • API Key Daalein';
-        statusSub.textContent = 'Full AI chat, vision scan & smart voice ke liye';
-        statusIconBox.className = 'w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0';
-        statusIcon.className = 'fa-solid fa-key text-xs';
-        bannerBtn.innerHTML = 'Activate <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>';
-        if (energyVal) energyVal.textContent = 'Free';
-      }
+      if (tempEl) tempEl.textContent = STATE.weather.temp;
+      if (descEl) descEl.textContent = STATE.weather.desc;
+      if (humEl) humEl.innerHTML = `<i class="fa-solid fa-droplet text-sky-400/80"></i> ${STATE.weather.humidity}`;
 
-      // Padhai mode badge
-      const modeBadge = document.getElementById('chatModeBadge');
-      const padhaiBtn = document.getElementById('togglePadhaiModeBtn');
-      if (modeBadge) {
-        modeBadge.textContent = STATE.padhaiMode ? 'Padhai Mode' : 'General Mode';
-        modeBadge.className = STATE.padhaiMode
-          ? 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30'
-          : 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25';
-      }
-      if (padhaiBtn) {
-        padhaiBtn.classList.toggle('border-amber-400/50', STATE.padhaiMode);
-      }
-      updateSpeakerIcon();
+      try {
+        // Default coordinates (Bengaluru / India central fallback)
+        let lat = 12.9716;
+        let lon = 77.5946;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const cur = data?.current;
+        if (cur && typeof cur.temperature_2m === 'number') {
+          const code = cur.weather_code;
+          let desc = 'Clear sky';
+          if (code >= 1 && code <= 3) desc = 'Partly cloudy';
+          else if (code >= 45 && code <= 48) desc = 'Misty';
+          else if (code >= 51 && code <= 67) desc = 'Light rain';
+          else if (code >= 80) desc = 'Showers';
+
+          STATE.weather = {
+            temp: `${Math.round(cur.temperature_2m)}°`,
+            desc,
+            humidity: `${Math.round(cur.relative_humidity_2m || 60)}%`
+          };
+          persistState();
+          if (tempEl) tempEl.textContent = STATE.weather.temp;
+          if (descEl) descEl.textContent = STATE.weather.desc;
+          if (humEl) humEl.innerHTML = `<i class="fa-solid fa-droplet text-sky-400/80"></i> ${STATE.weather.humidity}`;
+        }
+      } catch (e) {}
     }
 
     function updateSpeakerIcon() {
       const icon = document.getElementById('headerSpeakerIcon');
       const btn = document.getElementById('headerSpeakerBtn');
       if (!icon || !btn) return;
-      if (STATE.voiceEnabled !== false) {
+      if (STATE.voiceEnabled) {
         icon.className = 'fa-solid fa-volume-high text-sm';
         btn.classList.add('text-sky-400', 'border-sky-400/40');
         btn.classList.remove('text-slate-500');
@@ -674,84 +654,107 @@
       }
     }
 
-    function updateDateTime() {
-      const now = new Date();
-      const hour = now.getHours();
-      const greetEl = document.getElementById('greetingTimeText');
-      if (greetEl) {
-        if (hour < 12) greetEl.textContent = 'Good morning,';
-        else if (hour < 17) greetEl.textContent = 'Good afternoon,';
-        else greetEl.textContent = 'Good evening,';
-      }
-
-      const dayNumEl = document.getElementById('dateDayNum');
-      const monthDayEl = document.getElementById('dateMonthDay');
-      const clockEl = document.getElementById('liveClockText');
-
-      if (dayNumEl) dayNumEl.textContent = String(now.getDate());
-      if (monthDayEl) {
-        const weekday = now.toLocaleDateString('en-US', { weekday: 'short' });
-        const month = now.toLocaleDateString('en-US', { month: 'short' });
-        monthDayEl.textContent = `${weekday}, ${month}`;
-      }
-      if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-      }
-    }
-
-    function renderMood() {
-      const m = MOODS[STATE.moodIndex % MOODS.length];
-      const titleEl = document.getElementById('moodTitleText');
-      const subEl = document.getElementById('moodSubText');
-      if (titleEl) titleEl.textContent = m.title;
-      if (subEl) subEl.textContent = m.sub;
-    }
-
-    async function loadLiveWeather() {
-      const tempEl = document.getElementById('weatherTempText');
-      const descEl = document.getElementById('weatherDescText');
-      const humEl = document.getElementById('weatherHumidityText');
-
-      const applyWeather = (w) => {
-        if (tempEl) tempEl.textContent = w.temp;
-        if (descEl) descEl.textContent = w.desc;
-        if (humEl) humEl.innerHTML = `<i class="fa-solid fa-droplet text-sky-400/80"></i> ${w.humidity}`;
-      };
-
-      applyWeather(STATE.weather);
-
-      try {
-        const controller = new AbortController();
-        const t = setTimeout(() => controller.abort(), 7000);
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=12.9716&longitude=77.5946&current=temperature_2m,relative_humidity_2m,weather_code', { signal: controller.signal });
-        clearTimeout(t);
-        if (!res.ok) return;
-        const data = await res.json();
-        const cur = data?.current;
-        if (cur && typeof cur.temperature_2m === 'number') {
-          const code = cur.weather_code || 0;
-          const desc = code === 0 ? 'Clear sky' : code <= 3 ? 'Partly cloudy' : code < 70 ? 'Light rain' : 'Cloudy';
-          STATE.weather = {
-            temp: `${Math.round(cur.temperature_2m)}°`,
-            desc,
-            humidity: `${cur.relative_humidity_2m || 58}%`
-          };
-          persistState();
-          applyWeather(STATE.weather);
+    function updateRateButtons() {
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        const r = Number(btn.dataset.rate);
+        if (Math.abs(r - (STATE.voiceRate || 1.0)) < 0.05) {
+          btn.classList.add('text-sky-300', 'border-sky-400/40');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('text-sky-300', 'border-sky-400/40');
+          btn.classList.add('text-slate-300');
         }
-      } catch (e) {}
+      });
     }
 
-    /* ---------------- 3. GEMINI NATIVE AI AUDIO + MULTI-TIER VOICE ENGINE ---------------- */
+    function updateStatusUI() {
+      const hasKey = Boolean((STATE.apiKey || '').trim());
+      const iconBox = document.getElementById('statusIconBox');
+      const icon = document.getElementById('statusIcon');
+      const title = document.getElementById('statusTitle');
+      const sub = document.getElementById('statusSubtitle');
+      const actionBtn = document.getElementById('bannerActionBtn');
+      const energyVal = document.getElementById('energyValueText');
+      const chatBadge = document.getElementById('chatModeBadge');
+      const padhaiBtn = document.getElementById('togglePadhaiModeBtn');
+
+      if (hasKey) {
+        if (iconBox) iconBox.className = 'w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0';
+        if (icon) icon.className = 'fa-solid fa-shield-check fa-check text-xs';
+        if (title) title.textContent = `Sibu Pro Active • Unlimited AI`;
+        if (sub) sub.textContent = `Connected (${STATE.activeModel}) • Natural AI Voice`;
+        if (actionBtn) actionBtn.innerHTML = `Manage <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>`;
+        if (energyVal) energyVal.textContent = 'PRO';
+      } else {
+        if (iconBox) iconBox.className = 'w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0';
+        if (icon) icon.className = 'fa-solid fa-key text-xs';
+        if (title) title.textContent = 'Offline Smart Mode • API Key Daalein';
+        if (sub) sub.textContent = 'Full AI chat, vision scan & natural voice ke liye';
+        if (actionBtn) actionBtn.innerHTML = `Activate <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>`;
+        if (energyVal) energyVal.textContent = 'Free';
+      }
+
+      if (chatBadge) {
+        chatBadge.textContent = STATE.padhaiMode ? 'Padhai Tutor' : 'General Mode';
+      }
+      if (padhaiBtn) {
+        padhaiBtn.classList.toggle('border-amber-400/60', STATE.padhaiMode);
+        padhaiBtn.classList.toggle('bg-amber-500/15', STATE.padhaiMode);
+      }
+    }
+
+    function setOrbState(state, customLabel) {
+      RUNTIME.orbState = state;
+      const shell = document.getElementById('orbTapTrigger');
+      const label = document.getElementById('orbStatusLabel');
+      const coreDot = document.getElementById('headerCoreDot');
+
+      if (shell) {
+        shell.classList.remove('orb-listening', 'orb-speaking');
+        if (state === 'listening') shell.classList.add('orb-listening');
+        if (state === 'speaking') shell.classList.add('orb-speaking');
+      }
+
+      if (coreDot) {
+        coreDot.className = 'w-2 h-2 rounded-full animate-pulse ' + (
+          state === 'speaking' ? 'bg-emerald-400' :
+          state === 'listening' ? 'bg-sky-400' :
+          state === 'thinking' ? 'bg-amber-400' : 'bg-sky-400'
+        );
+      }
+
+      if (label) {
+        if (customLabel) {
+          label.textContent = customLabel;
+        } else if (state === 'listening') {
+          label.textContent = 'Sun rahi hoon... boliye';
+        } else if (state === 'thinking') {
+          label.textContent = 'Sibu soch rahi hai...';
+        } else if (state === 'speaking') {
+          label.textContent = 'Sibu bol rahi hai...';
+        } else {
+          label.textContent = 'Tap orb to talk • Sibu ready hai';
+        }
+      }
+    }
+
+    /* ---------------- 3. ROCK-SOLID ANDROID WEBVIEW & BROWSER VOICE ENGINE ---------------- */
     let cachedVoices = [];
     let audioUnlocked = false;
+    let startupGreetingSpoken = false;
     let ttsKeepAliveTimer = null;
     let ttsWatchdogTimer = null;
     let activeRecognition = null;
+
     const sharedAudioPlayer = document.getElementById('sibu-audio-player') || new Audio();
     sharedAudioPlayer.preload = 'auto';
+    sharedAudioPlayer.setAttribute('playsinline', '');
+
     let sharedAudioCtx = null;
+    let activeBufferSource = null;
     let activeSpeechToken = 0;
+
+    // Cache: cleanText -> { blobUrl: string, arrayBuffer: ArrayBuffer }
     const geminiAudioCache = new Map();
 
     function loadSpeechVoices() {
@@ -768,8 +771,11 @@
       window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
     }
 
+    /* Unlock both AudioContext and <audio id="sibu-audio-player"> immediately on first tap */
     function unlockAudioEngine() {
       if (!audioUnlocked) {
+        audioUnlocked = true;
+
         try {
           if (!sharedAudioCtx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -781,6 +787,7 @@
         } catch (e) {}
 
         try {
+          // 1-sample silent WAV prime for Android WebView <audio> element
           sharedAudioPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
           const p = sharedAudioPlayer.play();
           if (p && typeof p.then === 'function') {
@@ -790,8 +797,10 @@
             }).catch(() => {});
           }
         } catch (e) {}
+      }
 
-        audioUnlocked = true;
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
       }
 
       if ('speechSynthesis' in window) {
@@ -802,51 +811,34 @@
       }
     }
 
-    document.addEventListener('touchstart', unlockAudioEngine, { passive: true });
-    document.addEventListener('click', unlockAudioEngine, { passive: true });
+    function handleFirstUserInteraction() {
+      unlockAudioEngine();
+      if (!startupGreetingSpoken) {
+        startupGreetingSpoken = true;
+        const pill = document.getElementById('startupGreetPill');
+        if (pill) pill.classList.add('hidden');
+        speakText(STARTUP_GREETING_TEXT, true);
+      }
+    }
+
+    document.addEventListener('pointerdown', handleFirstUserInteraction, { passive: true });
+    document.addEventListener('touchstart', handleFirstUserInteraction, { passive: true });
+    document.addEventListener('click', handleFirstUserInteraction, { passive: true });
 
     function pickBestHinglishVoice() {
       const voices = loadSpeechVoices();
-      if (!voices || voices.length === 0) return null;
-
-      const hiVoice =
-        voices.find(v => /hi[-_]?IN/i.test(v.lang) && /female|lekha|swara|google/i.test(v.name)) ||
-        voices.find(v => /hi[-_]?IN/i.test(v.lang));
-      if (hiVoice) return hiVoice;
-
-      const enInVoice =
-        voices.find(v => /en[-_]?IN/i.test(v.lang) && /female|heera|veena|google/i.test(v.name)) ||
-        voices.find(v => /en[-_]?IN/i.test(v.lang));
-      if (enInVoice) return enInVoice;
-
-      return voices[0];
+      if (!voices.length) return null;
+      return (
+        voices.find(v => /hi-IN/i.test(v.lang) && /female|lekha|swara|heera|kalpana|google/i.test(v.name)) ||
+        voices.find(v => /hi-IN/i.test(v.lang)) ||
+        voices.find(v => /en-IN/i.test(v.lang)) ||
+        voices.find(v => /en/i.test(v.lang)) ||
+        voices[0]
+      );
     }
 
-    function playSoftChimeFallback() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
-
-        const now = sharedAudioCtx.currentTime;
-        [523.25, 659.25].forEach((freq, idx) => {
-          const osc = sharedAudioCtx.createOscillator();
-          const gain = sharedAudioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-          gain.gain.setValueAtTime(0.08, now + idx * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
-          osc.connect(gain);
-          gain.connect(sharedAudioCtx.destination);
-          osc.start(now + idx * 0.12);
-          osc.stop(now + idx * 0.12 + 0.36);
-        });
-      } catch (e) {}
-    }
-
-    /* Convert raw linear PCM (audio/L16 or audio/pcm 24kHz mono 16-bit LE) to playable WAV Data URL */
-    function pcmBase64ToWavDataUrl(base64Pcm, sampleRate = 24000) {
+    /* Convert raw 16-bit LE mono PCM base64 into a clean WAV Blob URL + ArrayBuffer */
+    function buildWavBlobFromPcmBase64(base64Pcm, sampleRate = 24000) {
       const binaryStr = atob(base64Pcm);
       const pcmLength = binaryStr.length;
       const wavBuffer = new ArrayBuffer(44 + pcmLength);
@@ -882,113 +874,205 @@
         uint8View[i] = binaryStr.charCodeAt(i);
       }
 
-      // Encode complete WAV binary to Base64 in chunks to avoid call stack overflow
-      const fullBytes = new Uint8Array(wavBuffer);
-      let rawBinary = '';
-      const chunkSize = 0x8000;
-      for (let i = 0; i < fullBytes.length; i += chunkSize) {
-        rawBinary += String.fromCharCode.apply(null, fullBytes.subarray(i, i + chunkSize));
-      }
-      return `data:audio/wav;base64,${btoa(rawBinary)}`;
+      const wavBlob = new Blob([wavBuffer], { type: 'audio/wav' });
+      const blobUrl = URL.createObjectURL(wavBlob);
+
+      return {
+        blobUrl,
+        arrayBuffer: wavBuffer
+      };
     }
 
-    /* Tier 1 Engine: Fetch Native AI Audio from Gemini API (100% Android WebView APK compatible) */
-    async function fetchGeminiAudioBase64(text, apiKey) {
-      const cleanKey = (apiKey || '').trim();
-      const cleanPromptText = (text || '').trim();
-      if (!cleanKey || !cleanPromptText) return null;
+    function base64ToBlobAndBuffer(base64Str, mimeType = 'audio/wav') {
+      const binary = atob(base64Str);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const blob = new Blob([bytes.buffer], { type: mimeType });
+      return {
+        blobUrl: URL.createObjectURL(blob),
+        arrayBuffer: bytes.buffer
+      };
+    }
 
-      if (geminiAudioCache.has(cleanPromptText)) {
-        return geminiAudioCache.get(cleanPromptText);
+    /* Call Gemini 2.5 Flash Preview TTS and return cached WAV Blob URL + ArrayBuffer */
+    async function fetchGeminiTtsAudio(cleanText, apiKey) {
+      const key = (apiKey || '').trim();
+      const text = (cleanText || '').trim();
+      if (!key || !text) return null;
+
+      if (geminiAudioCache.has(text)) {
+        return geminiAudioCache.get(text);
       }
 
-      // Limit spoken length per request for fast audio generation
-      const boundedText = cleanPromptText.length > 480
-        ? cleanPromptText.slice(0, 480) + '.'
-        : cleanPromptText;
+      const boundedText = text.length > 480 ? text.slice(0, 480) + '.' : text;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      for (const ttsModel of GEMINI_TTS_MODELS) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 14000);
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(cleanKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `Speak the following Hinglish text naturally, warmly, and clearly like a friendly Indian female personal assistant named Sibu:\n\n${boundedText}`
-                }]
-              }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: 'Aoede'
-                    }
-                  }
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`;
+        const payload = {
+          contents: [
+            {
+              parts: [
+                {
+                  text: 'Say cheerfully in natural Hinglish: ' + boundedText
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: 'Aoede'
                 }
               }
-            })
-          });
-          clearTimeout(timer);
-
-          if (!res.ok) continue;
-          const data = await res.json();
-          const parts = data?.candidates?.[0]?.content?.parts || [];
-          const audioPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
-          const inlineObj = audioPart?.inlineData || audioPart?.inline_data;
-
-          if (inlineObj && inlineObj.data) {
-            const mimeType = (inlineObj.mimeType || inlineObj.mime_type || 'audio/pcm').toLowerCase();
-            let playableDataUrl = '';
-
-            if (/audio\/(wav|mp3|mpeg|ogg|aac|webm)/i.test(mimeType)) {
-              playableDataUrl = `data:${mimeType};base64,${inlineObj.data}`;
-            } else {
-              // Extract sample rate if specified (e.g., "audio/L16;rate=24000"), default 24000 Hz
-              const rateMatch = mimeType.match(/rate=(\d+)/i);
-              const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-              playableDataUrl = pcmBase64ToWavDataUrl(inlineObj.data, sampleRate);
             }
-
-            if (geminiAudioCache.size > 30) {
-              const firstKey = geminiAudioCache.keys().next().value;
-              geminiAudioCache.delete(firstKey);
-            }
-            geminiAudioCache.set(cleanPromptText, playableDataUrl);
-            return playableDataUrl;
           }
-        } catch (err) {
-          clearTimeout(timer);
-        }
-      }
+        };
 
-      return null;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) return null;
+        const data = await response.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const audioPart = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+        const inlineObj = audioPart?.inlineData || audioPart?.inline_data;
+
+        if (!inlineObj || !inlineObj.data) return null;
+
+        const mimeType = (inlineObj.mimeType || inlineObj.mime_type || 'audio/L16;rate=24000').toLowerCase();
+        let audioEntry = null;
+
+        if (/audio\/(wav|mp3|mpeg|ogg|aac|webm)/i.test(mimeType)) {
+          audioEntry = base64ToBlobAndBuffer(inlineObj.data, mimeType);
+        } else {
+          const rateMatch = mimeType.match(/rate=(\d+)/i);
+          const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+          audioEntry = buildWavBlobFromPcmBase64(inlineObj.data, sampleRate);
+        }
+
+        if (geminiAudioCache.size >= 35) {
+          const oldestKey = geminiAudioCache.keys().next().value;
+          const oldestVal = geminiAudioCache.get(oldestKey);
+          if (oldestVal?.blobUrl) {
+            try { URL.revokeObjectURL(oldestVal.blobUrl); } catch (e) {}
+          }
+          geminiAudioCache.delete(oldestKey);
+        }
+
+        geminiAudioCache.set(text, audioEntry);
+        return audioEntry;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        return null;
+      }
+    }
+
+    /* Primary playback via <audio id="sibu-audio-player"> Blob URL, with automatic AudioContext fallback */
+    async function playWavEntry(audioEntry, token, playbackRate = 1.0) {
+      if (!audioEntry || token !== activeSpeechToken) return false;
+
+      // 1. Primary: HTML5 <audio id="sibu-audio-player"> using Blob URL (works natively in Android WebView / WebIntoApp)
+      const htmlAudioPlayed = await new Promise((resolve) => {
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guardTimer);
+          resolve(ok);
+        };
+
+        const guardTimer = setTimeout(() => done(false), 45000);
+
+        sharedAudioPlayer.onended = () => done(true);
+        sharedAudioPlayer.onerror = () => done(false);
+        sharedAudioPlayer.src = audioEntry.blobUrl;
+        sharedAudioPlayer.playbackRate = playbackRate;
+
+        const playPromise = sharedAudioPlayer.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => done(false));
+        }
+      });
+
+      if (htmlAudioPlayed) return true;
+      if (token !== activeSpeechToken) return false;
+
+      // 2. Fallback: Web Audio API AudioContext if <audio>.play() rejected
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && audioEntry.arrayBuffer) {
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') {
+            await sharedAudioCtx.resume();
+          }
+
+          const bufferCopy = audioEntry.arrayBuffer.slice(0);
+          const decodedBuffer = await new Promise((resolve, reject) => {
+            const p = sharedAudioCtx.decodeAudioData(bufferCopy, resolve, reject);
+            if (p && typeof p.then === 'function') {
+              p.then(resolve).catch(reject);
+            }
+          });
+
+          if (token !== activeSpeechToken) return false;
+
+          return await new Promise((resolve) => {
+            const source = sharedAudioCtx.createBufferSource();
+            activeBufferSource = source;
+            source.buffer = decodedBuffer;
+            source.playbackRate.value = playbackRate;
+            source.connect(sharedAudioCtx.destination);
+            source.onended = () => {
+              if (activeBufferSource === source) activeBufferSource = null;
+              resolve(true);
+            };
+            source.start(0);
+          });
+        }
+      } catch (e) {}
+
+      return false;
     }
 
     function stopAllSpeech() {
       activeSpeechToken++;
       clearInterval(ttsKeepAliveTimer);
       clearTimeout(ttsWatchdogTimer);
+
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
+
+      if (activeBufferSource) {
+        try { activeBufferSource.stop(); } catch (e) {}
+        activeBufferSource = null;
+      }
+
       try {
         sharedAudioPlayer.pause();
         sharedAudioPlayer.onended = null;
         sharedAudioPlayer.onerror = null;
       } catch (e) {}
+
       const subPill = document.getElementById('speakingSubtitlePill');
       if (subPill) subPill.classList.add('hidden');
       const speakerBtn = document.getElementById('headerSpeakerBtn');
       if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
     }
 
-    /* Tier 2 Engine: WebIntoApp / Android Native JavaScript TTS Bridge */
+    /* Native Android APK / WebIntoApp JS Bridge */
     function tryAndroidNativeBridge(cleanText) {
       try {
         if (window.Android && typeof window.Android.speak === 'function') {
@@ -1003,19 +1087,18 @@
       return false;
     }
 
-    /* Tier 3 Engine: Browser Web Speech Synthesis (Chrome / Desktop fallback) */
+    /* Browser Web Speech Synthesis Fallback */
     function speakViaNativeWebSpeech(cleanText, token, onFinish) {
       const voices = loadSpeechVoices();
-      const canTryNativeTTS = ('speechSynthesis' in window) && Array.isArray(voices) && voices.length > 0;
-      if (!canTryNativeTTS) return false;
+      if (!('speechSynthesis' in window) || !voices.length) return false;
 
       try {
         window.speechSynthesis.resume();
         const utterance = new SpeechSynthesisUtterance(cleanText);
-        const selectedVoice = pickBestHinglishVoice();
-        if (selectedVoice) {
-          utterance.voice = selectedVoice;
-          utterance.lang = selectedVoice.lang || 'hi-IN';
+        const voice = pickBestHinglishVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || 'hi-IN';
         } else {
           utterance.lang = 'hi-IN';
         }
@@ -1036,7 +1119,7 @@
           if (token !== activeSpeechToken) return;
           started = true;
           clearTimeout(ttsWatchdogTimer);
-          setOrbState('speaking', 'Bol rahi hoon...');
+          setOrbState('speaking', 'Sibu bol rahi hai...');
           ttsKeepAliveTimer = setInterval(() => {
             if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
               window.speechSynthesis.resume();
@@ -1058,15 +1141,39 @@
 
         window.speechSynthesis.speak(utterance);
         return true;
-      } catch (err) {
+      } catch (e) {
         clearTimeout(ttsWatchdogTimer);
         return false;
       }
     }
 
-    async function speakText(text, forceSpeak = false) {
-      if (!STATE.voiceEnabled && !forceSpeak) return;
+    /* Gentle Soft Chime if completely offline & WebView has no TTS */
+    function playSoftChimeFallback() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
 
+        const now = sharedAudioCtx.currentTime;
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.18);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } catch (e) {}
+    }
+
+    async function speakText(text, forceSpeak = false) {
+      if (!STATE.voiceEnabled && !forceSpeak) return false;
+
+      unlockAudioEngine();
       stopAllSpeech();
       const token = activeSpeechToken;
 
@@ -1077,548 +1184,324 @@
         .replace(/\s+/g, ' ')
         .trim();
 
-      if (!cleanText) return;
+      if (!cleanText) return false;
 
       const subPill = document.getElementById('speakingSubtitlePill');
       const speakerBtn = document.getElementById('headerSpeakerBtn');
-      const finishSpeakingUI = () => {
-        if (token === activeSpeechToken) {
-          if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
-          if (RUNTIME.orbState === 'speaking') setOrbState('idle');
+
+      const showSub = (tag) => {
+        if (subPill) {
+          subPill.textContent = `🔊 ${tag}: ${cleanText}`;
+          subPill.classList.remove('hidden');
         }
       };
 
-      if (subPill) {
-        subPill.textContent = `🔊 ${cleanText}`;
-        subPill.classList.remove('hidden');
-      }
-      if (speakerBtn) speakerBtn.classList.add('ring-2', 'ring-emerald-400/60');
-
-      const apiKey = (STATE.apiKey || '').trim();
-
-      // TIER 1: Gemini Native AI Audio (WAV Data URL -> plays directly in Android WebView APK)
-      if (apiKey.length > 10) {
-        setOrbState('thinking', 'Aawaz taiyar ho rahi hai...');
-        const audioDataUrl = await fetchGeminiAudioBase64(cleanText, apiKey);
-        if (token !== activeSpeechToken) return;
-
-        if (audioDataUrl) {
-          setOrbState('speaking', 'Bol rahi hoon...');
-          const playedOk = await new Promise((resolve) => {
-            if (token !== activeSpeechToken) return resolve(false);
-
-            let settled = false;
-            const settle = (ok) => {
-              if (settled) return;
-              settled = true;
-              clearTimeout(safetyTimer);
-              resolve(ok);
-            };
-
-            const safetyTimer = setTimeout(() => settle(false), 45000);
-            sharedAudioPlayer.onended = () => settle(true);
-            sharedAudioPlayer.onerror = () => settle(false);
-            sharedAudioPlayer.src = audioDataUrl;
-            sharedAudioPlayer.playbackRate = STATE.voiceRate || 1.0;
-
-            const playPromise = sharedAudioPlayer.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch(() => settle(false));
-            }
-          });
-
-          if (playedOk) {
-            finishSpeakingUI();
-            return;
+      const finishUI = () => {
+        if (token === activeSpeechToken) {
+          if (speakerBtn) speakerBtn.classList.remove('ring-2', 'ring-emerald-400/60');
+          if (RUNTIME.orbState === 'speaking' || RUNTIME.orbState === 'thinking') {
+            setOrbState('idle');
           }
         }
-      }
+      };
 
-      if (token !== activeSpeechToken) return;
+      if (speakerBtn) speakerBtn.classList.add('ring-2', 'ring-emerald-400/60');
+      const apiKey = (STATE.apiKey || '').trim();
 
-      // TIER 2: WebIntoApp / Android Native JS Bridge
-      if (tryAndroidNativeBridge(cleanText)) {
-        setOrbState('speaking', 'Bol rahi hoon...');
-        setTimeout(finishSpeakingUI, Math.min(8000, Math.max(2200, cleanText.length * 55)));
-        return;
-      }
+      // 1. Gemini 2.5 Flash Preview TTS -> WAV Blob URL -> <audio> primary + AudioContext fallback
+      if (apiKey.length > 10) {
+        showSub('Sibu AI Voice');
+        setOrbState('thinking', 'Aawaz taiyar ho rahi hai...');
+        const wavEntry = await fetchGeminiTtsAudio(cleanText, apiKey);
+        if (token !== activeSpeechToken) return false;
 
-      // TIER 3: Browser Native Web Speech Synthesis (Chrome / Desktop)
-      setOrbState('speaking', 'Bol rahi hoon...');
-      const webSpeechInitiated = speakViaNativeWebSpeech(cleanText, token, (succeeded) => {
-        if (!succeeded && token === activeSpeechToken) {
-          playSoftChimeFallback();
+        if (wavEntry) {
+          setOrbState('speaking', 'Sibu bol rahi hai...');
+          const ok = await playWavEntry(wavEntry, token, STATE.voiceRate || 1.0);
+          finishUI();
+          if (ok) return true;
         }
-        finishSpeakingUI();
+      }
+
+      if (token !== activeSpeechToken) return false;
+
+      // 2. Android WebView / WebIntoApp Native Bridge
+      if (tryAndroidNativeBridge(cleanText)) {
+        showSub('Sibu Device Voice');
+        setOrbState('speaking', 'Sibu bol rahi hai...');
+        setTimeout(finishUI, Math.min(8000, Math.max(2200, cleanText.length * 55)));
+        return true;
+      }
+
+      // 3. Browser Native speechSynthesis Fallback (when no API key is entered)
+      showSub('Sibu Voice');
+      setOrbState('speaking', 'Sibu bol rahi hai...');
+      const webSpeechOk = await new Promise((resolve) => {
+        const started = speakViaNativeWebSpeech(cleanText, token, (ok) => resolve(ok));
+        if (!started) resolve(false);
       });
 
-      if (!webSpeechInitiated) {
-        playSoftChimeFallback();
-        setTimeout(finishSpeakingUI, Math.min(3500, Math.max(1800, cleanText.length * 45)));
+      if (webSpeechOk) {
+        finishUI();
+        return true;
       }
+
+      // 4. Offline Chime if no API key & WebView has no speechSynthesis
+      showSub('Offline Mode (API key se AI voice chalegi)');
+      playSoftChimeFallback();
+      setTimeout(finishUI, Math.min(3500, Math.max(1800, cleanText.length * 45)));
+      return false;
     }
 
     function testVoice() {
       unlockAudioEngine();
-      const targetName = (STATE.userName || 'Dost').trim();
-      const testMsg = `Namaste ${targetName}! Main Sibu hoon, meri aawaz ab bilkul clear aa rahi hai.`;
-      showToast('🔊 Sibu bol rahi hai...');
-      speakText(testMsg, true);
+      startupGreetingSpoken = true;
+      const pill = document.getElementById('startupGreetPill');
+      if (pill) pill.classList.add('hidden');
+      speakText(STARTUP_GREETING_TEXT, true);
     }
 
+    /* ---------------- 4. SPEECH-TO-TEXT (MICROPHONE INPUT) ---------------- */
     function toggleVoiceListening() {
       unlockAudioEngine();
-      stopAllSpeech();
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Mic browser me supported nahi hai, neeche type karein');
+        document.getElementById('userTextInput')?.focus();
+        return;
+      }
 
       if (activeRecognition) {
         try { activeRecognition.stop(); } catch (e) {}
         activeRecognition = null;
         setOrbState('idle');
-        document.getElementById('liveCaptionPill').classList.add('hidden');
+        document.getElementById('liveCaptionPill')?.classList.add('hidden');
         return;
       }
 
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showToast('Is browser me voice mic supported nahi hai—neeche likhkar poochhein');
-        document.getElementById('userTextInput').focus();
-        return;
-      }
+      stopAllSpeech();
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = 'hi-IN';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
 
-      const recognition = new SpeechRec();
-      activeRecognition = recognition;
-      recognition.lang = 'hi-IN';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.continuous = false;
+      const captionPill = document.getElementById('liveCaptionPill');
+      const captionText = document.getElementById('liveCaptionText');
+      const micBtn = document.getElementById('bottomMicBtn');
 
       let finalTranscript = '';
 
-      recognition.onstart = () => {
-        setOrbState('listening', 'Sun rahi hoon... boliye dost');
-        const capPill = document.getElementById('liveCaptionPill');
-        const capText = document.getElementById('liveCaptionText');
-        if (capPill && capText) {
-          capText.textContent = 'Sun rahi hoon...';
-          capPill.classList.remove('hidden');
-        }
+      rec.onstart = () => {
+        setOrbState('listening', 'Sun rahi hoon... boliye');
+        if (captionPill) captionPill.classList.remove('hidden');
+        if (captionText) captionText.textContent = 'Sun rahi hoon...';
+        if (micBtn) micBtn.classList.add('ring-4', 'ring-sky-400/40');
       };
 
-      recognition.onresult = (event) => {
+      rec.onresult = (event) => {
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript;
-          } else {
-            interim += transcript;
-          }
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += t;
+          else interim += t;
         }
-        const capText = document.getElementById('liveCaptionText');
-        if (capText) capText.textContent = (finalTranscript || interim || 'Sun rahi hoon...').trim();
+        const display = (finalTranscript || interim).trim();
+        if (captionText && display) captionText.textContent = display;
       };
 
-      recognition.onerror = (e) => {
+      rec.onerror = (event) => {
         activeRecognition = null;
-        document.getElementById('liveCaptionPill').classList.add('hidden');
         setOrbState('idle');
-        if (e.error === 'not-allowed') {
-          showToast('Mic permission allow karein browser settings se');
-        } else if (e.error !== 'aborted' && e.error !== 'no-speech') {
-          showToast('Aawaz saaf nahi aayi, dubara tap karke bolein');
+        if (captionPill) captionPill.classList.add('hidden');
+        if (micBtn) micBtn.classList.remove('ring-4', 'ring-sky-400/40');
+        if (event.error === 'not-allowed') {
+          showToast('Mic permission allow karein');
+        } else {
+          showToast('Aawaz sunayi nahi di, dubara try karein');
         }
       };
 
-      recognition.onend = () => {
+      rec.onend = () => {
         activeRecognition = null;
-        document.getElementById('liveCaptionPill').classList.add('hidden');
-        const spokenText = finalTranscript.trim();
-        if (spokenText) {
-          handleUserQuery(spokenText);
-        } else if (RUNTIME.orbState === 'listening') {
+        if (captionPill) captionPill.classList.add('hidden');
+        if (micBtn) micBtn.classList.remove('ring-4', 'ring-sky-400/40');
+        const query = finalTranscript.trim();
+        if (query) {
+          setOrbState('thinking');
+          handleUserQuery(query);
+        } else {
           setOrbState('idle');
         }
       };
 
       try {
-        recognition.start();
+        rec.start();
       } catch (e) {
         activeRecognition = null;
         setOrbState('idle');
       }
     }
 
-    /* ---------------- 4. GEMINI AI ENGINE (WITH TIMEOUT & FALLBACKS) ---------------- */
-    async function verifyGeminiApiKey(apiKey) {
-      const cleanKey = (apiKey || '').trim();
-      if (!cleanKey) return { ok: false, message: 'API key khali hai.' };
+    /* ---------------- 5. GEMINI AI BRAIN (CHAT, IDENTITY & VISION) ---------------- */
+    function buildSibuSystemPrompt() {
+      const userName = STATE.userName || 'Dost';
+      const mood = MOODS[STATE.moodIndex % MOODS.length]?.title || 'Khush';
+      const memoryList = STATE.memories.slice(0, 8).map(m => `- ${m.text}`).join('\n');
+      const recentChat = STATE.chatHistory
+        .slice(-8)
+        .map(m => `${m.role === 'user' ? userName : 'Sibu'}: ${m.text}`)
+        .join('\n');
 
-      let lastErr = 'Key verify nahi ho payi.';
+      const modeInstruction = STATE.padhaiMode
+        ? 'Abhi Padhai Tutor Mode ON hai: concepts ko easy Hinglish me step-by-step aur examples ke saath samjhao.'
+        : 'Natural, warm, smart aur friendly Hinglish (Hindi + English mix) me chhote aur clear jawab do taaki voice me sunne me achha lage.';
 
-      for (const modelName of GEMINI_MODELS) {
+      return [
+        `Tumhara naam Sibu hai. Tum ${userName} ki personal Hinglish AI assistant ho.`,
+        `IMPORTANT IDENTITY RULE: Agar koi bhi poochhe ki tumhe kisne banaya hai ya tumhara naam Sibu kisne rakha / kaise pada, to hamesha pyaar se ye batana: "Mujhe Raju ne banaya hai! Unki girlfriend ka ek pyaara sa naam tha, to Raju ne usi ka chhota aur cute shortcut rakh kar mera naam Sibu rakh diya."`,
+        `Current Context: User=${userName}, Time=${getCurrentTimeLabel()}, Weather=${STATE.weather.temp} (${STATE.weather.desc}), Mood=${mood}.`,
+        `Saved Yaadein (Memories):\n${memoryList}`,
+        `${modeInstruction}`,
+        `Recent Conversation:\n${recentChat}`
+      ].join('\n\n');
+    }
+
+    async function callGeminiTextWithFallback(partsArray, apiKey) {
+      const key = (apiKey || '').trim();
+      const orderedModels = [
+        STATE.activeModel,
+        ...GEMINI_TEXT_MODELS.filter(m => m !== STATE.activeModel)
+      ].filter(Boolean);
+
+      let lastError = 'API se response nahi mila';
+
+      for (const modelName of orderedModels) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
+        const timer = setTimeout(() => controller.abort(), 15000);
+
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
             body: JSON.stringify({
-              contents: [{ parts: [{ text: 'Reply with just OK' }] }]
+              contents: [{ parts: partsArray }]
             })
           });
           clearTimeout(timer);
 
-          const data = await res.json();
-          if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-            STATE.activeModel = modelName;
-            return { ok: true, message: `Sibu Pro Activated (${modelName})!` };
-          } else if (data?.error?.message) {
-            lastErr = data.error.message;
-          }
-        } catch (err) {
-          clearTimeout(timer);
-          lastErr = err.name === 'AbortError' ? 'Network timeout. Internet check karein.' : err.message;
-        }
-      }
-
-      return { ok: false, message: `Error: ${lastErr}` };
-    }
-
-    async function callGeminiWithFallback(promptText, imageBase64 = null, imageMime = 'image/jpeg') {
-      const apiKey = (STATE.apiKey || '').trim();
-      if (!apiKey) return null;
-
-      // Prioritize the verified activeModel first
-      const orderedModels = [
-        STATE.activeModel,
-        ...GEMINI_MODELS.filter(m => m !== STATE.activeModel)
-      ].filter(Boolean);
-
-      let lastErrorMessage = '';
-
-      for (const modelName of orderedModels) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
-
-        try {
-          const parts = [{ text: promptText }];
-          if (imageBase64) {
-            parts.push({
-              inline_data: {
-                mime_type: imageMime,
-                data: imageBase64
-              }
-            });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            lastError = data?.error?.message || `HTTP ${res.status}`;
+            continue;
           }
 
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{ parts }]
-            })
-          });
-
-          clearTimeout(timeoutId);
-          const data = await response.json();
-
-          if (response.ok) {
-            const replyText = data?.candidates?.[0]?.content?.parts
-              ?.map(p => p.text || '')
-              .join('')
-              .trim();
-
-            if (replyText) {
-              if (STATE.activeModel !== modelName) {
-                STATE.activeModel = modelName;
-                persistState();
-              }
-              return replyText;
+          const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText && replyText.trim()) {
+            if (STATE.activeModel !== modelName) {
+              STATE.activeModel = modelName;
+              persistState();
+              updateStatusUI();
             }
-          } else if (data?.error?.message) {
-            lastErrorMessage = data.error.message;
+            return { ok: true, text: replyText.trim(), model: modelName };
           }
         } catch (err) {
-          clearTimeout(timeoutId);
-          lastErrorMessage = err.name === 'AbortError'
-            ? 'Request timeout (15s). Internet connection slow hai.'
-            : (err.message || 'Network error');
+          clearTimeout(timer);
+          lastError = err.name === 'AbortError' ? 'Request timeout (15s)' : err.message;
         }
       }
 
-      throw new Error(lastErrorMessage || 'Gemini server se jawab nahi mil paya.');
+      return { ok: false, error: lastError };
     }
 
-    function buildOfflineSmartReply(userQuery) {
-      const q = userQuery.toLowerCase();
+    async function verifyGeminiApiKey(apiKey) {
+      const result = await callGeminiTextWithFallback(
+        [{ text: 'Reply with just: OK' }],
+        apiKey
+      );
+      if (result.ok) {
+        return { ok: true, message: `Verified! Model: ${result.model}` };
+      }
+      return { ok: false, message: `Invalid Key ya Quota Error: ${result.error}` };
+    }
+
+    function getOfflineSmartReply(userText) {
+      const q = userText.toLowerCase();
       const name = STATE.userName || 'Dost';
 
-      if (/(kisne banaya|kaun banaya|banaya hai|creator|developer|naam kisne|naam kaise|naam kyon|sibu naam|kisne diya)/.test(q)) {
-        return `Mujhe Raju ne banaya hai! Aur mera naam bhi Raju ne hi diya hai—unki girlfriend ka ek pyara sa naam tha, jise unhone pyaar se shortcut me Sibu rakh diya!`;
+      if (/kisne banaya|banaya hai|creator|developer|naam kisne|sibu naam|kaise pada|girlfriend/.test(q)) {
+        return `Mujhe Raju ne banaya hai! Unki girlfriend ka ek pyaara sa naam tha, to Raju ne usi ka cute shortcut rakh kar mera naam Sibu rakh diya.`;
       }
-      if (/\b(hi|hello|namaste|hey|kaise ho|kaisi ho)\b/.test(q)) {
-        return `Namaste ${name}! Main bilkul badhiya hoon. Aap bataiye aaj main aapki kya madad karoon? (Full AI power ke liye upar Activate par tap karke Gemini API key daalein).`;
+      if (/hello|hi|namaste|kaise ho|kya haal/.test(q)) {
+        return `Hello ${name}! Main Sibu hoon, bilkul badhiya! Bataiye aaj main aapki kya madad kar sakta hoon?`;
       }
-      if (/\b(time|samay|baje)\b/.test(q)) {
-        const nowStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-        return `Abhi ${nowStr} baj rahe hain ${name}.`;
+      if (/time|samay|kitne baje/.test(q)) {
+        return `Abhi ${getCurrentTimeLabel()} ho rahe hain, ${name}.`;
       }
-      if (/\b(date|tarikh|din|aaj)\b/.test(q)) {
-        const dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        return `Aaj ${dateStr} hai.`;
+      if (/mausam|weather|garmi|barish/.test(q)) {
+        return `Abhi bahar ka mausam ${STATE.weather.temp} aur ${STATE.weather.desc} hai.`;
       }
-      if (/\b(mausam|weather|barish|garmi|thandi)\b/.test(q)) {
-        return `Abhi aapke area me temperature ${STATE.weather.temp} aur mausam ${STATE.weather.desc} hai (Humidity ${STATE.weather.humidity}).`;
-      }
-      if (/\b(gaana|gaane|music|song)\b/.test(q)) {
-        toggleAmbientMusic(true);
-        return `Maine aapke liye relaxing ambient music chala diya hai ${name}!`;
-      }
-      if (/\b(naam|who are you|tum kaun)\b/.test(q)) {
-        return `Main Sibu hoon—jise Raju ne banaya hai aur apni girlfriend ke naam ka shortcut rakh kar mera naam Sibu rakha!`;
-      }
-      return `Main abhi Offline Smart Mode me hoon ${name}. Upar "Activate" button me apni free Google Gemini API key daalte hi main aapke har sawaal ka smart AI jawab de paungi!`;
+      return `${name}, main abhi Offline Smart Mode me hoon. Upar Activate button par tap karke apni free Gemini API key daal dein, fir main aapke har sawaal ka smart AI jawab aur real voice de sakungi!`;
     }
 
-    async function generateSibuReply(userQuery) {
-      // Auto-save memory if user explicitly says "yaad rakhna"
-      if (/yaad rakhna|remember this|note kar lo/i.test(userQuery)) {
-        const cleanMem = userQuery.replace(/yaad rakhna|remember this|note kar lo/gi, '').trim() || userQuery;
-        STATE.memories.unshift({ id: Date.now(), text: cleanMem, date: 'Abhi' });
-        persistState();
-      }
-
-      if (!STATE.apiKey || STATE.apiKey.trim().length < 10) {
-        return buildOfflineSmartReply(userQuery);
-      }
-
-      const recentHistory = STATE.chatHistory
-        .slice(-8)
-        .filter(m => !m.isThinking)
-        .map(m => `${m.role === 'user' ? 'User' : 'Sibu'}: ${m.text}`)
-        .join('\n');
-
-      const memorySummary = STATE.memories
-        .slice(0, 6)
-        .map(m => `- ${m.text}`)
-        .join('\n');
-
-      const moodObj = MOODS[STATE.moodIndex % MOODS.length];
-      const modeInstruction = STATE.padhaiMode
-        ? 'User abhi Padhai Tutor Mode me hai: concepts ko easy Hinglish me step-by-step aur clear examples ke saath samjhao.'
-        : 'User ke saath ek smart, helpful aur friendly personal AI agent Sibu ki tarah natural Hinglish me baat karo. Jawab concise (2-4 sentences) aur clear rakho taaki voice me sunne me achha lage.';
-
-      const creatorStoryRule = 'IMPORTANT IDENTITY RULE: Agar koi bhi poochhe ki "tumhe kisne banaya hai", "creator kaun hai", ya "tumhara naam Sibu kisne/kaise rakha", to hamesha natural Hinglish me batao ki: "Mujhe Raju ne banaya hai, aur mera naam bhi Raju ne hi diya hai—unki girlfriend ka ek pyara sa naam tha, jise unhone pyaar se shortcut me Sibu rakh diya!"';
-
-      const fullPrompt = [
-        `Tumhara naam Sibu hai. Tum ${STATE.userName || 'Dost'} ki personal Hinglish AI Agent ho.`,
-        creatorStoryRule,
-        modeInstruction,
-        `Context: Time=${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}, Weather=${STATE.weather.temp} (${STATE.weather.desc}), User Mood=${moodObj.title}.`,
-        memorySummary ? `User ki Saved Yaadein:\n${memorySummary}` : '',
-        recentHistory ? `Recent Chat:\n${recentHistory}` : '',
-        `User ka naya message: ${userQuery}`,
-        `Sibu ka jawab (sirf seedha jawab likho, bina 'Sibu:' prefix ke):`
-      ].filter(Boolean).join('\n\n');
-
-      return await callGeminiWithFallback(fullPrompt);
-    }
-
-    /* ---------------- 5. CHAT RENDERING & MESSAGE HANDLER ---------------- */
-    function renderChat() {
-      const container = document.getElementById('chatMessagesContainer');
-      if (!container) return;
-
-      container.innerHTML = STATE.chatHistory.map((msg, idx) => {
-        if (msg.role === 'user') {
-          return `
-            <div class="flex justify-end">
-              <div class="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-sky-500/20 border border-sky-400/35 text-xs sm:text-sm text-slate-100 leading-relaxed">
-                ${escapeHtml(msg.text)}
-              </div>
-            </div>
-          `;
-        }
-
-        if (msg.isThinking) {
-          return `
-            <div class="flex justify-start">
-              <div class="px-3.5 py-2 rounded-2xl rounded-bl-sm matte-card text-xs text-sky-300 flex items-center gap-2">
-                <i class="fa-solid fa-circle-notch fa-spin"></i>
-                <span>Sibu soch rahi hai...</span>
-              </div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="flex justify-start">
-            <div class="max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm matte-card text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2">
-              <p class="whitespace-pre-line">${escapeHtml(msg.text)}</p>
-              <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px] text-slate-400">
-                <span>Sibu • ${escapeHtml(msg.time || 'Abhi')}</span>
-                <button type="button" data-speak-idx="${idx}" class="speak-msg-btn px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 font-medium active:scale-95">
-                  <i class="fa-solid fa-volume-high mr-1"></i>Suno
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.speak-msg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          unlockAudioEngine();
-          const i = Number(btn.dataset.speakIdx);
-          const targetMsg = STATE.chatHistory[i];
-          if (targetMsg && targetMsg.text) {
-            speakText(targetMsg.text, true);
-          }
-        });
-      });
-
-      container.scrollTop = container.scrollHeight;
-    }
-
-    async function handleUserQuery(rawText) {
-      const text = (rawText || '').trim();
-      if (!text || RUNTIME.isBusy) return;
-
+    async function handleUserQuery(userText) {
       unlockAudioEngine();
-      RUNTIME.isBusy = true;
 
-      if (RUNTIME.activeTab !== 'chat') {
-        switchTab('chat');
+      // Auto-save memory if user says "yaad rakhna..."
+      if (/yaad rakhna|remember this|note kar lo/i.test(userText)) {
+        STATE.memories.unshift({
+          id: Date.now(),
+          text: userText,
+          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+        });
+        persistState();
+        renderMemories();
       }
 
-      const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-      STATE.chatHistory.push({ role: 'user', text, time: timeStr });
-      STATE.chatHistory.push({ role: 'assistant', text: 'Sibu soch rahi hai...', isThinking: true });
-      renderChat();
-      setOrbState('thinking', 'Soch rahi hoon...');
+      STATE.chatHistory.push({
+        role: 'user',
+        text: userText,
+        time: getCurrentTimeLabel()
+      });
+      persistState();
+      switchTab('chat');
+      renderChat(true);
 
+      setOrbState('thinking', 'Sibu soch rahi hai...');
       let finalReply = '';
+
       try {
-        finalReply = await generateSibuReply(text);
+        const apiKey = (STATE.apiKey || '').trim();
+        if (apiKey.length > 10) {
+          const fullPrompt = `${buildSibuSystemPrompt()}\n\nUser (${STATE.userName || 'Dost'}): ${userText}\nSibu:`;
+          const aiRes = await callGeminiTextWithFallback([{ text: fullPrompt }], apiKey);
+          if (aiRes.ok) {
+            finalReply = aiRes.text;
+          } else {
+            finalReply = `Network ya API issue aaya (${aiRes.error}). Ek baar settings me API key check karein.`;
+          }
+        } else {
+          finalReply = getOfflineSmartReply(userText);
+        }
       } catch (err) {
-        finalReply = `Maaf karna dost, API se connect nahi ho paya: ${err.message}. Settings me apni API key check karein.`;
+        finalReply = 'Maaf karna, kuch technical dikkat aayi. Dubara try karein!';
       } finally {
-        // Always remove thinking bubble even if an error occurred
-        STATE.chatHistory = STATE.chatHistory.filter(m => !m.isThinking);
         STATE.chatHistory.push({
           role: 'assistant',
-          text: finalReply || 'Kuch technical dikkat aayi, kripya dubara poochhein.',
-          time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+          text: finalReply,
+          time: getCurrentTimeLabel()
         });
-        if (STATE.chatHistory.length > 50) {
-          STATE.chatHistory = STATE.chatHistory.slice(-50);
-        }
         persistState();
-        renderChat();
-        RUNTIME.isBusy = false;
+        renderChat(false);
       }
 
-      // Speak the final reply automatically
-      if (finalReply) {
-        speakText(finalReply, false);
-      } else {
-        setOrbState('idle');
-      }
+      speakText(finalReply, false);
     }
 
-    /* ---------------- 6. YAADEIN (MEMORIES) & AMBIENT GAANE ---------------- */
-    function renderMemories() {
-      const list = document.getElementById('memoryListContainer');
-      if (!list) return;
-
-      if (!STATE.memories.length) {
-        list.innerHTML = `<div class="matte-card p-4 rounded-2xl text-center text-xs text-slate-400">Abhi koi yaad save nahi hai. "+ Nayi Yaad" dabakar save karein.</div>`;
-        return;
-      }
-
-      list.innerHTML = STATE.memories.map(mem => `
-        <div class="matte-card p-3 rounded-2xl flex items-start justify-between gap-2.5">
-          <div class="min-w-0">
-            <p class="text-xs text-slate-100 leading-relaxed">${escapeHtml(mem.text)}</p>
-            <p class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(mem.date || 'Saved')}</p>
-          </div>
-          <button type="button" data-del-mem="${mem.id}" class="del-mem-btn w-7 h-7 rounded-xl bg-rose-500/15 text-rose-300 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-trash text-[10px]"></i>
-          </button>
-        </div>
-      `).join('');
-
-      list.querySelectorAll('.del-mem-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.delMem);
-          STATE.memories = STATE.memories.filter(m => m.id !== id);
-          persistState();
-          renderMemories();
-          showToast('Yaad delete kar di gayi');
-        });
-      });
-    }
-
-    // Web Audio API Relaxing Ambient Synth ("Gaane")
-    function toggleAmbientMusic(forceOn = null) {
-      unlockAudioEngine();
-      const shouldPlay = forceOn !== null ? forceOn : !RUNTIME.musicPlaying;
-      const icon = document.getElementById('gaaneIcon');
-      const label = document.getElementById('gaaneLabel');
-
-      if (!shouldPlay) {
-        RUNTIME.musicPlaying = false;
-        clearInterval(RUNTIME.musicTimer);
-        if (icon) icon.className = 'fa-solid fa-music text-sky-400 text-xs';
-        if (label) label.textContent = 'Gaane';
-        showToast('🎵 Music band kar diya gaya');
-        return;
-      }
-
-      RUNTIME.musicPlaying = true;
-      if (icon) icon.className = 'fa-solid fa-compact-disc fa-spin text-emerald-400 text-xs';
-      if (label) label.textContent = 'Playing...';
-      showToast('🎶 Relaxing Ambient Tune chalu hai');
-
-      const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63];
-      let step = 0;
-
-      const playNote = () => {
-        if (!RUNTIME.musicPlaying) return;
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
-
-          const now = sharedAudioCtx.currentTime;
-          const osc = sharedAudioCtx.createOscillator();
-          const gain = sharedAudioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(notes[step % notes.length], now);
-          step++;
-
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.15);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
-
-          osc.connect(gain);
-          gain.connect(sharedAudioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 1.4);
-        } catch (e) {}
-      };
-
-      playNote();
-      clearInterval(RUNTIME.musicTimer);
-      RUNTIME.musicTimer = setInterval(playNote, 1100);
-    }
-
-    /* ---------------- 7. VISION SCAN HANDLER ---------------- */
+    /* ---------------- 6. CAMERA / GALLERY VISION SCAN ---------------- */
     async function handleImageUpload(file) {
       if (!file) return;
       unlockAudioEngine();
@@ -1630,35 +1513,214 @@
       const clearBtn = document.getElementById('clearScanBtn');
 
       const reader = new FileReader();
-      reader.onload = async (ev) => {
-        const dataUrl = ev.target.result;
+      reader.onload = async () => {
+        const dataUrl = reader.result;
         const base64Data = dataUrl.split(',')[1];
         const mimeType = file.type || 'image/jpeg';
 
-        emptyState.classList.add('hidden');
-        previewImg.src = dataUrl;
-        previewImg.classList.remove('hidden');
-        clearBtn.classList.remove('hidden');
-        resultBox.classList.remove('hidden');
-        resultBox.innerHTML = `<p class="text-sky-300"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Sibu image ko scan kar rahi hai...</p>`;
+        emptyState?.classList.add('hidden');
+        if (previewImg) {
+          previewImg.src = dataUrl;
+          previewImg.classList.remove('hidden');
+        }
+        clearBtn?.classList.remove('hidden');
 
-        if (!STATE.apiKey || STATE.apiKey.trim().length < 10) {
-          const msg = 'Image preview taiyar hai! Is photo ke baare me AI se samajhne ke liye upar "Activate" button me apni Gemini API key daalein.';
-          resultBox.textContent = msg;
-          speakText(msg);
+        if (resultBox) {
+          resultBox.classList.remove('hidden');
+          resultBox.innerHTML = `<span class="text-sky-400"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Sibu image scan kar rahi hai...</span>`;
+        }
+
+        const apiKey = (STATE.apiKey || '').trim();
+        if (apiKey.length <= 10) {
+          const msg = 'Image scan ke liye upar Activate par tap karke apni Google Gemini API key daalein.';
+          if (resultBox) resultBox.textContent = msg;
+          speakText(msg, false);
           return;
         }
 
+        setOrbState('thinking', 'Image analyze ho rahi hai...');
         try {
-          const visionPrompt = `Tum Sibu ho, ${STATE.userName || 'Dost'} ki personal Hinglish AI assistant. Is image me kya dikh raha hai ya kya likha hai, usko simple aur clear Hinglish me explain karo.`;
-          const analysis = await callGeminiWithFallback(visionPrompt, base64Data, mimeType);
-          resultBox.textContent = analysis;
-          speakText(analysis);
+          const visionRes = await callGeminiTextWithFallback([
+            {
+              text: 'Is image me kya likha ya dikh raha hai? Hinglish (Hindi + English) me clear aur helpful tarike se samjhao. Agar koi math ya study question hai to solve bhi karo.'
+            },
+            {
+              inline_data: {
+                mime_type: mimeType,
+                data: base64Data
+              }
+            }
+          ], apiKey);
+
+          const answer = visionRes.ok ? visionRes.text : `Scan error: ${visionRes.error}`;
+          if (resultBox) resultBox.textContent = answer;
+          speakText(answer, false);
         } catch (err) {
-          resultBox.textContent = `Scan error: ${err.message}`;
+          if (resultBox) resultBox.textContent = 'Image scan karte waqt error aaya.';
+          setOrbState('idle');
         }
       };
       reader.readAsDataURL(file);
+    }
+
+    /* ---------------- 7. NAVIGATION, CHAT RENDERING & AMBIENT MUSIC ---------------- */
+    function switchTab(tabName) {
+      RUNTIME.activeTab = tabName;
+      ['home', 'scan', 'yaadein', 'chat'].forEach(name => {
+        const viewEl = document.getElementById(`view-${name}`);
+        if (viewEl) viewEl.classList.toggle('hidden', name !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'chat') renderChat(false);
+      if (tabName === 'yaadein') renderMemories();
+    }
+
+    function renderChat(isThinking = false) {
+      const container = document.getElementById('chatMessagesContainer');
+      if (!container) return;
+
+      let html = STATE.chatHistory.map((msg, idx) => {
+        const isUser = msg.role === 'user';
+        if (isUser) {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-sky-500/20 border border-sky-400/35 text-xs text-slate-100 leading-relaxed">
+                ${escapeHtml(msg.text)}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[88%] matte-card px-3.5 py-2.5 rounded-2xl rounded-bl-sm space-y-1.5">
+              <p class="text-xs text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtml(msg.text)}</p>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+                <span class="text-[10px] text-slate-400">Sibu • ${escapeHtml(msg.time || 'Abhi')}</span>
+                <button type="button" data-replay-idx="${idx}" class="replay-msg-btn px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[10px] font-medium text-sky-300 active:scale-95 transition">
+                  <i class="fa-solid fa-volume-high mr-1"></i>Suno
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (isThinking) {
+        html += `
+          <div class="flex justify-start">
+            <div class="matte-card px-3.5 py-2 rounded-2xl text-xs text-sky-300 flex items-center gap-2">
+              <i class="fa-solid fa-circle-notch fa-spin"></i>
+              <span>Sibu soch rahi hai...</span>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      container.scrollTop = container.scrollHeight;
+
+      container.querySelectorAll('.replay-msg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.replayIdx);
+          const item = STATE.chatHistory[i];
+          if (item && item.text) {
+            speakText(item.text, true);
+          }
+        });
+      });
+    }
+
+    function renderMemories() {
+      const container = document.getElementById('memoryListContainer');
+      if (!container) return;
+
+      if (!STATE.memories.length) {
+        container.innerHTML = `
+          <div class="matte-card p-4 rounded-2xl text-center text-xs text-slate-400">
+            Abhi koi yaad save nahi hai. "+ Nayi Yaad" dabakar add karein.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = STATE.memories.map(m => `
+        <div class="matte-card p-3 rounded-2xl flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs text-slate-100 leading-relaxed">${escapeHtml(m.text)}</p>
+            <p class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(m.date || 'Aaj')}</p>
+          </div>
+          <button type="button" data-del-mem="${m.id}" class="del-mem-btn w-7 h-7 rounded-xl matte-pill flex items-center justify-center text-rose-400 shrink-0">
+            <i class="fa-solid fa-trash text-[10px]"></i>
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.del-mem-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.delMem);
+          STATE.memories = STATE.memories.filter(item => item.id !== id);
+          persistState();
+          renderMemories();
+          showToast('Yaad delete kar di gayi');
+        });
+      });
+    }
+
+    function toggleAmbientMusic() {
+      unlockAudioEngine();
+      const label = document.getElementById('gaaneLabel');
+      const icon = document.getElementById('gaaneIcon');
+
+      if (RUNTIME.isMusicPlaying) {
+        if (RUNTIME.musicNodes) {
+          try {
+            RUNTIME.musicNodes.osc1.stop();
+            RUNTIME.musicNodes.osc2.stop();
+          } catch (e) {}
+          RUNTIME.musicNodes = null;
+        }
+        RUNTIME.isMusicPlaying = false;
+        if (label) label.textContent = 'Gaane';
+        if (icon) icon.className = 'fa-solid fa-music text-sky-400 text-xs';
+        showToast('🎵 Ambient Music Band');
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+        const osc1 = sharedAudioCtx.createOscillator();
+        const osc2 = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.value = 174.61; // F3 soothing drone
+        osc2.frequency.value = 261.63; // C4 fifth
+        gain.gain.value = 0.035;
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+
+        osc1.start();
+        osc2.start();
+
+        RUNTIME.musicNodes = { osc1, osc2, gain };
+        RUNTIME.isMusicPlaying = true;
+        if (label) label.textContent = 'Stop';
+        if (icon) icon.className = 'fa-solid fa-pause text-emerald-400 text-xs';
+        showToast('🎶 Lo-Fi Focus Synth Chalu');
+      } catch (e) {
+        showToast('Audio start nahi ho saka');
+      }
     }
 
     /* ---------------- 8. 3D AUDIO-REACTIVE NEURAL SPHERE ORB ---------------- */
@@ -1669,9 +1731,10 @@
 
       const points = [];
       const numPoints = 64;
+      const goldenRatio = (1 + Math.sqrt(5)) / 2;
       for (let i = 0; i < numPoints; i++) {
+        const theta = (2 * Math.PI * i) / goldenRatio;
         const phi = Math.acos(1 - (2 * (i + 0.5)) / numPoints);
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
         points.push({
           x: Math.cos(theta) * Math.sin(phi),
           y: Math.sin(theta) * Math.sin(phi),
@@ -1679,103 +1742,89 @@
         });
       }
 
-      let angleY = 0;
-      let angleX = 0.25;
-      let tick = 0;
-
+      let angle = 0;
       function renderFrame() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const rect = canvas.getBoundingClientRect();
-        const size = Math.max(120, Math.round(rect.width || 150));
-
-        if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
-          canvas.width = size * dpr;
-          canvas.height = size * dpr;
+        const w = Math.max(120, rect.width);
+        const h = Math.max(120, rect.height);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
         }
 
         ctx.save();
         ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, size, size);
+        ctx.clearRect(0, 0, w, h);
 
-        const cx = size / 2;
-        const cy = size / 2;
-        tick += 0.04;
+        const cx = w / 2;
+        const cy = h / 2;
+        const baseRadius = Math.min(w, h) * 0.31;
 
-        const isListening = RUNTIME.orbState === 'listening';
         const isSpeaking = RUNTIME.orbState === 'speaking';
+        const isListening = RUNTIME.orbState === 'listening';
         const isThinking = RUNTIME.orbState === 'thinking';
 
-        const speed = isThinking ? 0.045 : (isListening || isSpeaking ? 0.028 : 0.011);
-        angleY += speed;
-        angleX = Math.sin(tick * 0.35) * 0.3;
-
-        const waveAmp = isSpeaking
-          ? (Math.sin(tick * 3.8) * 5 + Math.cos(tick * 6.2) * 3)
+        const pulse = isSpeaking
+          ? Math.sin(Date.now() * 0.018) * 6
           : isListening
-            ? (Math.sin(tick * 2.6) * 4)
-            : (Math.sin(tick * 1.1) * 1.2);
+            ? Math.sin(Date.now() * 0.014) * 4.5
+            : Math.sin(Date.now() * 0.004) * 1.8;
 
-        const baseRadius = size * 0.27 + waveAmp * 0.35;
-
-        // Primary theme color based on state
-        const rgb = isSpeaking ? '16, 185, 129' : isThinking ? '251, 191, 36' : '56, 189, 248';
+        const radius = baseRadius + pulse;
+        const primaryColor = isSpeaking ? '16, 185, 129' : isThinking ? '245, 158, 11' : '56, 189, 248';
 
         // Core radial glow
-        const grad = ctx.createRadialGradient(cx, cy, baseRadius * 0.1, cx, cy, size * 0.48);
-        grad.addColorStop(0, `rgba(${rgb}, 0.28)`);
-        grad.addColorStop(0.55, `rgba(${rgb}, 0.08)`);
+        const grad = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.45);
+        grad.addColorStop(0, `rgba(${primaryColor}, 0.34)`);
+        grad.addColorStop(0.65, `rgba(${primaryColor}, 0.09)`);
         grad.addColorStop(1, 'rgba(5, 7, 11, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(cx, cy, size * 0.48, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // 48-bar radial frequency ring
-        const barCount = 48;
-        for (let b = 0; b < barCount; b++) {
-          const theta = (b / barCount) * Math.PI * 2;
-          const barMod = (isSpeaking || isListening)
-            ? Math.abs(Math.sin(tick * 3 + b * 0.55)) * 8 + 2
-            : Math.abs(Math.sin(tick * 0.9 + b * 0.3)) * 2.2 + 1;
-
-          const rInner = baseRadius + 9;
-          const rOuter = rInner + barMod;
-
-          ctx.strokeStyle = `rgba(${rgb}, ${isSpeaking || isListening ? 0.65 : 0.28})`;
+        // Outer frequency bars
+        const bars = 40;
+        for (let b = 0; b < bars; b++) {
+          const a = (b / bars) * Math.PI * 2 + angle * 0.4;
+          const wave = (isSpeaking || isListening)
+            ? Math.abs(Math.sin(Date.now() * 0.015 + b * 0.6)) * 9 + 2
+            : 2.5;
+          const r1 = radius + 6;
+          const r2 = r1 + wave;
+          ctx.strokeStyle = `rgba(${primaryColor}, 0.55)`;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(theta) * rInner, cy + Math.sin(theta) * rInner);
-          ctx.lineTo(cx + Math.cos(theta) * rOuter, cy + Math.sin(theta) * rOuter);
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
           ctx.stroke();
         }
 
-        // Project 3D Fibonacci neural points
-        const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
-        const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+        // Rotate 3D Fibonacci sphere nodes
+        angle += isThinking ? 0.045 : isSpeaking ? 0.028 : 0.012;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
 
         const projected = points.map(p => {
-          const x1 = p.x * cosY - p.z * sinY;
-          const z1 = p.z * cosY + p.x * sinY;
-          const y2 = p.y * cosX - z1 * sinX;
-          const z2 = z1 * cosX + p.y * sinX;
-          const scale = 2.4 / (2.4 - z2 * 0.55);
+          const rx = p.x * cosA - p.z * sinA;
+          const rz = p.x * sinA + p.z * cosA;
+          const scale = 1.6 / (2.4 - rz);
           return {
-            px: cx + x1 * baseRadius * scale,
-            py: cy + y2 * baseRadius * scale,
-            z: z2
+            px: cx + rx * radius * scale,
+            py: cy + p.y * radius * scale,
+            z: rz
           };
         });
 
-        // Neural mesh links
-        ctx.lineWidth = 0.7;
+        // Subtle neural links
+        ctx.strokeStyle = `rgba(${primaryColor}, 0.18)`;
+        ctx.lineWidth = 0.8;
         for (let i = 0; i < projected.length; i++) {
-          for (let j = i + 1; j < projected.length; j++) {
+          for (let j = i + 1; j < projected.length; j += 3) {
             const dx = projected[i].px - projected[j].px;
             const dy = projected[i].py - projected[j].py;
-            const dist = Math.hypot(dx, dy);
-            if (dist < baseRadius * 0.56) {
-              const alpha = (1 - dist / (baseRadius * 0.56)) * 0.35;
-              ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            if (dx * dx + dy * dy < 520) {
               ctx.beginPath();
               ctx.moveTo(projected[i].px, projected[i].py);
               ctx.lineTo(projected[j].px, projected[j].py);
@@ -1784,15 +1833,14 @@
           }
         }
 
-        // Neural nodes
-        for (const pt of projected) {
-          const alpha = pt.z > 0 ? 0.9 : 0.32;
-          const dotSize = pt.z > 0 ? 1.8 : 1.1;
-          ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
+        // Nodes
+        projected.forEach(pt => {
+          const alpha = pt.z > 0 ? 0.9 : 0.3;
+          ctx.fillStyle = `rgba(${primaryColor}, ${alpha})`;
           ctx.beginPath();
-          ctx.arc(pt.px, pt.py, dotSize, 0, Math.PI * 2);
+          ctx.arc(pt.px, pt.py, pt.z > 0 ? 2.1 : 1.3, 0, Math.PI * 2);
           ctx.fill();
-        }
+        });
 
         ctx.restore();
         requestAnimationFrame(renderFrame);
@@ -1801,43 +1849,39 @@
       requestAnimationFrame(renderFrame);
     }
 
-    /* ---------------- 9. EVENT LISTENERS & INITIALIZATION ---------------- */
+    /* ---------------- 9. MODALS & APP BOOTSTRAP ---------------- */
     function openSettingsModal() {
       document.getElementById('settingNameInput').value = STATE.userName || 'Dost';
       document.getElementById('settingApiKeyInput').value = STATE.apiKey || '';
-      document.getElementById('settingVoiceToggle').checked = STATE.voiceEnabled !== false;
-      document.getElementById('apiVerifyFeedback').textContent = STATE.apiKey
-        ? `Active Model: ${STATE.activeModel}`
-        : 'Google AI Studio se free API key paste karke Verify dabayein.';
-      document.getElementById('apiVerifyFeedback').className = 'text-[11px] text-slate-400 mt-1 leading-snug';
+      document.getElementById('settingVoiceToggle').checked = Boolean(STATE.voiceEnabled);
       updateRateButtons();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
-    function updateRateButtons() {
-      document.querySelectorAll('.rate-btn').forEach(btn => {
-        const rate = Number(btn.dataset.rate);
-        const isSelected = Math.abs((STATE.voiceRate || 1.0) - rate) < 0.05;
-        btn.classList.toggle('text-sky-300', isSelected);
-        btn.classList.toggle('border-sky-400/40', isSelected);
-        btn.classList.toggle('text-slate-300', !isSelected);
-      });
-    }
-
     function closeAllModals() {
-      document.getElementById('settingsModal').classList.add('hidden');
-      document.getElementById('journalModal').classList.add('hidden');
+      document.getElementById('settingsModal')?.classList.add('hidden');
+      document.getElementById('journalModal')?.classList.add('hidden');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       updateDateTime();
       setInterval(updateDateTime, 15000);
       renderMood();
+      updateSpeakerIcon();
       updateStatusUI();
-      renderChat();
+      renderChat(false);
       renderMemories();
       loadLiveWeather();
       initNeuralOrbCanvas();
+
+      // Startup greeting button
+      const startupPill = document.getElementById('startupGreetPill');
+      if (startupPill) {
+        startupPill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          testVoice();
+        });
+      }
 
       // Bottom Nav Tabs
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1904,6 +1948,8 @@
 
         STATE.userName = newName;
         STATE.voiceEnabled = voiceOn;
+        updateDateTime();
+        updateSpeakerIcon();
 
         if (!enteredKey) {
           STATE.apiKey = '';
@@ -1929,8 +1975,7 @@
           updateStatusUI();
           closeAllModals();
           showToast('✅ ' + check.message);
-          unlockAudioEngine();
-          speakText(`Namaste ${STATE.userName}! Sibu Pro activate ho gaya hai. Ab aap mujhse kuch bhi poochh sakte hain.`, true);
+          speakText(`Hello, main Sibu hoon, aapki kya madad kar sakta hoon? Sibu Pro ab active ho gaya hai!`, true);
         } else {
           feedbackEl.textContent = check.message;
           feedbackEl.className = 'text-[11px] text-rose-400 mt-1 leading-snug';
@@ -1939,7 +1984,7 @@
       });
 
       // Home Quick Action Pills & Telemetry Cards
-      document.getElementById('pillGaaneBtn').addEventListener('click', () => toggleAmbientMusic());
+      document.getElementById('pillGaaneBtn').addEventListener('click', toggleAmbientMusic);
 
       document.getElementById('pillPadhaiBtn').addEventListener('click', () => {
         STATE.padhaiMode = true;
@@ -2010,7 +2055,7 @@
           }
         ];
         persistState();
-        renderChat();
+        renderChat(false);
         showToast('Chat clear kar di gayi');
       });
 
