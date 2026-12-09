@@ -205,11 +205,17 @@
         <span class="text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-400/30">AGENT</span>
       </div>
 
-      <!-- Notification Bell Button -->
-      <button id="openNotifBtn" aria-label="Notifications" class="neu-circle w-10 h-10 rounded-xl flex items-center justify-center text-slate-300 text-sm relative transition">
-        <i class="fa-regular fa-bell"></i>
-        <span id="notifBadge" class="w-2 h-2 rounded-full bg-sky-400 absolute top-2.5 right-2.5"></span>
-      </button>
+      <!-- Right Controls: Speaker Test/Toggle + Notification Bell -->
+      <div class="flex items-center gap-2">
+        <button id="headerSpeakerBtn" aria-label="Voice Test & Toggle" class="neu-circle w-10 h-10 rounded-xl flex items-center justify-center text-sky-400 text-sm transition" title="Voice ON / Test">
+          <i id="headerSpeakerIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <button id="openNotifBtn" aria-label="Notifications" class="neu-circle w-10 h-10 rounded-xl flex items-center justify-center text-slate-300 text-sm relative transition">
+          <i class="fa-regular fa-bell"></i>
+          <span id="notifBadge" class="w-2 h-2 rounded-full bg-sky-400 absolute top-2.5 right-2.5"></span>
+        </button>
+      </div>
     </header>
 
     <!-- ================= LICENSE / API STATUS BANNER ================= -->
@@ -628,8 +634,24 @@
       toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
+    function updateSpeakerIcon() {
+      const icon = document.getElementById('headerSpeakerIcon');
+      const btn = document.getElementById('headerSpeakerBtn');
+      if (!icon || !btn) return;
+      if (STATE.voiceEnabled) {
+        icon.className = 'fa-solid fa-volume-high';
+        btn.classList.add('text-sky-400');
+        btn.classList.remove('text-slate-500');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark';
+        btn.classList.remove('text-sky-400');
+        btn.classList.add('text-slate-500');
+      }
+    }
+
     function updateStatusUI() {
       document.getElementById('userNameDisplay').textContent = STATE.userName;
+      updateSpeakerIcon();
       const dot = document.getElementById('statusDot');
       const title = document.getElementById('bannerTitle');
       const sub = document.getElementById('bannerSub');
@@ -690,7 +712,11 @@
     /* ---------------- LIVE MICROPHONE AUDIO LEVEL + 3D NEURAL SPHERE ORB ---------------- */
     let micStream = null, audioCtx = null, analyser = null, dataArray = null;
 
-    async function startMicVisualizer() {
+    // On Android Chrome, opening getUserMedia simultaneously with SpeechRecognition
+    // locks the mic and prevents SpeechRecognition from hearing audio.
+    // So we only use getUserMedia if SpeechRecognition is NOT active.
+    async function startMicVisualizer(skipHardwareLock = true) {
+      if (skipHardwareLock) return;
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -755,15 +781,15 @@
         const cx = width / 2;
         const cy = height / 2;
         const active = STATE.isListening || STATE.isSpeaking;
-
-        // Read real-time microphone volume if listening
+        // Read real-time microphone volume or smooth voice-cadence pulse when active
         if (STATE.isListening && analyser && dataArray) {
           analyser.getByteFrequencyData(dataArray);
           let sum = 0;
           for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
           STATE.audioLevel = Math.min(1, (sum / dataArray.length) / 95);
         } else if (active) {
-          STATE.audioLevel = 0.35 + Math.abs(Math.sin(tick * 3)) * 0.55;
+          const cadence = Math.sin(tick * 2.8) * 0.35 + Math.sin(tick * 6.5) * 0.25;
+          STATE.audioLevel = Math.max(0.25, Math.min(0.95, 0.55 + cadence));
         } else {
           STATE.audioLevel *= 0.88;
         }
@@ -840,155 +866,143 @@
             if (dist < maxDist) {
               const depthAlpha = ((projected[i].z + projected[j].z + 2) / 4);
               const alpha = (1 - dist / maxDist) * (active ? 0.65 : 0.32) * depthAlpha;
-              ctx.strokeStyle = STATE.isSpeaking
-                ? `rgba(52, 211, 153, ${alpha})`
-                : `rgba(56, 189, 248, ${alpha})`;
-              ctx.lineWidth = 1.3;
-              ctx.beginPath();
-              ctx.moveTo(projected[i].px, projected[i].py);
-              ctx.lineTo(projected[j].px, projected[j].py);
-              ctx.stroke();
-            }
-          }
-        }
+    /* ---------------- SPEECH RECOGNITION & SYNTHESIS (ANDROID + WEBVIEW SAFE) ---------------- */
+    let cachedVoices = [];
+    let audioUnlocked = false;
+    let ttsKeepAliveTimer = null;
 
-        // Draw Illuminated Nodes
-        projected.forEach((p) => {
-          const alpha = Math.max(0.22, (p.z + 1.2) / 2.2);
-          ctx.fillStyle = p.z > 0.2
-            ? `rgba(186, 230, 253, ${alpha})`
-            : `rgba(56, 189, 248, ${alpha * 0.75})`;
-          ctx.beginPath();
-          ctx.arc(p.px, p.py, (active ? 2.6 : 1.9) * p.scale, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        requestAnimationFrame(draw);
+    function loadSpeechVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const list = window.speechSynthesis.getVoices();
+      if (list && list.length > 0) {
+        cachedVoices = list;
       }
-      draw();
+      return cachedVoices;
     }
 
-    /* ---------------- TAB NAVIGATION ---------------- */
-    function switchTab(tabName) {
-      ['Home', 'Chat', 'Yaadein', 'Scan'].forEach(name => {
-        const el = document.getElementById(`view${name}`);
-        if (name === tabName) {
-          el.classList.remove('hidden');
-          el.classList.add('flex');
+    if ('speechSynthesis' in window) {
+      loadSpeechVoices();
+      window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+    }
+
+    // Unlock mobile browser audio policy on first user tap/click
+    function unlockAudioEngine() {
+      if (audioUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.resume();
+        const silent = new SpeechSynthesisUtterance(' ');
+        silent.volume = 0;
+        silent.rate = 2;
+        window.speechSynthesis.speak(silent);
+        loadSpeechVoices();
+        audioUnlocked = true;
+      } catch (e) {
+        // Ignore until next user gesture
+      }
+    }
+
+    document.addEventListener('touchstart', unlockAudioEngine, { passive: true });
+    document.addEventListener('click', unlockAudioEngine, { passive: true });
+
+    function pickBestHinglishVoice() {
+      const voices = loadSpeechVoices();
+      if (!voices || voices.length === 0) return null;
+
+      // 1. Prefer Hindi India female/natural voices
+      const hiVoice =
+        voices.find(v => /hi[-_]?IN/i.test(v.lang) && /female|lekha|swara|google/i.test(v.name)) ||
+        voices.find(v => /hi[-_]?IN/i.test(v.lang));
+      if (hiVoice) return hiVoice;
+
+      // 2. Fallback to Indian English (pronounces Hinglish cleanly on Android)
+      const enInVoice =
+        voices.find(v => /en[-_]?IN/i.test(v.lang) && /female|heera|veena|google/i.test(v.name)) ||
+        voices.find(v => /en[-_]?IN/i.test(v.lang));
+      if (enInVoice) return enInVoice;
+
+      // 3. Final fallback to first available OS voice
+      return voices[0];
+    }
+
+    function speakText(text, forceSpeak = false) {
+      if ((!STATE.voiceEnabled && !forceSpeak) || !('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        clearInterval(ttsKeepAliveTimer);
+
+        // Clean emojis, markdown symbols, and URLs so TTS never stalls
+        const cleanText = text
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/[*#_`~]/g, '')
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!cleanText) return;
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        const selectedVoice = pickBestHinglishVoice();
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+          utterance.lang = selectedVoice.lang || 'hi-IN';
         } else {
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        }
-      });
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('bg-white/[0.07]', 'text-sky-400');
-          btn.classList.remove('text-slate-500');
-        } else {
-          btn.classList.remove('bg-white/[0.07]', 'text-sky-400');
-          btn.classList.add('text-slate-500');
-        }
-      });
-
-      if (tabName === 'Chat') renderChat();
-      if (tabName === 'Yaadein') renderMemories();
-    }
-
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    /* ---------------- CHAT & MEMORIES RENDERING ---------------- */
-    function renderChat() {
-      const container = document.getElementById('chatMessages');
-      container.innerHTML = '';
-
-      STATE.chatHistory.forEach(msg => {
-        const isUser = msg.role === 'user';
-        const bubble = document.createElement('div');
-        bubble.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
-
-        const inner = document.createElement('div');
-        inner.className = isUser
-          ? 'max-w-[82%] rounded-2xl rounded-br-sm px-3.5 py-2.5 bg-sky-500/20 border border-sky-400/35 text-slate-100 text-xs leading-relaxed shadow-md'
-          : 'max-w-[85%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 neu-card text-slate-200 text-xs leading-relaxed';
-
-        if (msg.image) {
-          const img = document.createElement('img');
-          img.src = msg.image;
-          img.className = 'w-40 h-28 object-cover rounded-xl mb-1.5';
-          inner.appendChild(img);
+          // Let Android/iOS OS default TTS engine handle Hindi/Hinglish
+          utterance.lang = 'hi-IN';
         }
 
-        const p = document.createElement('p');
-        p.className = 'whitespace-pre-wrap';
-        p.textContent = msg.text;
-        inner.appendChild(p);
+        utterance.volume = 1.0;
+        utterance.rate = 1.02;
+        utterance.pitch = 1.05;
 
-        bubble.appendChild(inner);
-        container.appendChild(bubble);
-      });
+        const orbRing = document.getElementById('orbOuterRing');
+        const statusLabel = document.getElementById('orbStatusLabel');
 
-      container.scrollTop = container.scrollHeight;
-    }
+        utterance.onstart = () => {
+          STATE.isSpeaking = true;
+          if (orbRing) orbRing.classList.add('orb-listening');
+          if (statusLabel) statusLabel.textContent = 'Sibu bol rahi hai...';
 
-    function renderMemories() {
-      const list = document.getElementById('memoriesList');
-      list.innerHTML = '';
+          // Keep-alive prevents Android Chrome from pausing speech mid-sentence
+          ttsKeepAliveTimer = setInterval(() => {
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+          }, 3000);
+        };
 
-      STATE.memories.slice().reverse().forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'neu-card rounded-2xl p-3.5 flex items-start justify-between gap-2';
-        card.innerHTML = `
-          <div class="space-y-1">
-            <span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/20 px-2 py-0.5 rounded-full">${item.date}</span>
-            <p class="text-xs text-slate-100 font-medium leading-relaxed">${item.text}</p>
-          </div>
-          <button data-id="${item.id}" class="del-mem text-slate-400 hover:text-rose-400 p-1">
-            <i class="fa-solid fa-trash text-xs"></i>
-          </button>
-        `;
-        list.appendChild(card);
-      });
+        const finishSpeaking = () => {
+          STATE.isSpeaking = false;
+          clearInterval(ttsKeepAliveTimer);
+          if (!STATE.isListening) {
+            if (orbRing) orbRing.classList.remove('orb-listening');
+            if (statusLabel) statusLabel.textContent = 'Core ya mic dabakar Sibu se bolein';
+          }
+        };
 
-      list.querySelectorAll('.del-mem').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.id);
-          STATE.memories = STATE.memories.filter(m => m.id !== id);
-          localStorage.setItem('shibhu_memories', JSON.stringify(STATE.memories));
-          renderMemories();
-          showToast('Yaad delete ho gayi');
-        });
-      });
-    }
+        utterance.onend = finishSpeaking;
+        utterance.onerror = finishSpeaking;
 
-    /* ---------------- SPEECH RECOGNITION & SYNTHESIS ---------------- */
-    function speakText(text) {
-      if (!STATE.voiceEnabled || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const cleanText = text.replace(/[*#_`]/g, '');
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'hi-IN';
-      utterance.rate = 1.03;
-      utterance.pitch = 1.05;
-      utterance.onstart = () => {
-        STATE.isSpeaking = true;
-        document.getElementById('orbOuterRing').classList.add('orb-listening');
-      };
-      utterance.onend = () => {
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
         STATE.isSpeaking = false;
-        if (!STATE.isListening) {
-          document.getElementById('orbOuterRing').classList.remove('orb-listening');
-        }
-      };
-      window.speechSynthesis.speak(utterance);
+        clearInterval(ttsKeepAliveTimer);
+      }
     }
 
     function startVoiceListening() {
+      unlockAudioEngine();
+
+      // Stop Sibu from speaking if user interrupts with mic
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        STATE.isSpeaking = false;
+      }
+
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        showToast('Is browser me voice mic supported nahi hai, neeche type karein.');
+        showToast('Is app/browser me mic supported nahi hai — Chrome me kholein ya neeche type karein.');
         return;
       }
 
@@ -996,6 +1010,7 @@
 
       const recognition = new SpeechRecognition();
       recognition.lang = 'hi-IN';
+      recognition.continuous = false;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
@@ -1005,7 +1020,8 @@
 
       recognition.onstart = () => {
         STATE.isListening = true;
-        startMicVisualizer();
+        // Skip hardware getUserMedia lock so SpeechRecognition has exclusive mic access on Android
+        startMicVisualizer(true);
         orbRing.classList.add('orb-listening');
         statusLabel.textContent = 'Listening... boliye dost';
         micIcon.className = 'fa-solid fa-waveform-lines text-base text-sky-400 animate-pulse';
@@ -1017,8 +1033,14 @@
         handleUserQuery(transcript);
       };
 
-      recognition.onerror = () => {
-        showToast('Aawaz saaf nahi aayi, dubara try karein.');
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          showToast('Mic permission blocked hai — Chrome me kholkar Allow karein.');
+        } else if (event.error === 'no-speech') {
+          showToast('Koi aawaz sunai nahi di, mic dabakar phir bolein.');
+        } else {
+          showToast('Aawaz capture nahi hui, dubara try karein.');
+        }
       };
 
       recognition.onend = () => {
@@ -1027,13 +1049,17 @@
         if (!STATE.isSpeaking) orbRing.classList.remove('orb-listening');
         micIcon.className = 'fa-solid fa-microphone text-base';
         setTimeout(() => {
-          if (!STATE.isListening) {
+          if (!STATE.isListening && !STATE.isSpeaking) {
             statusLabel.textContent = 'Core ya mic dabakar Sibu se bolein';
           }
         }, 3000);
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (e) {
+        showToast('Mic start nahi ho paya, ek baar phir tap karein.');
+      }
     }
 
     document.getElementById('voiceOrbBtn').addEventListener('click', startVoiceListening);
@@ -1289,27 +1315,27 @@
 
     // Journal Modal
     document.getElementById('btnJournal').addEventListener('click', () => openModal('journalModal'));
-    document.getElementById('addMemoryQuickBtn').addEventListener('click', () => openModal('journalModal'));
+    // Notification Bell, Header Speaker & Clear Chat
+    document.getElementById('headerSpeakerBtn').addEventListener('click', () => {
+      unlockAudioEngine();
+      STATE.voiceEnabled = !STATE.voiceEnabled;
+      localStorage.setItem('sibu_voice', STATE.voiceEnabled);
+      updateSpeakerIcon();
 
-    document.getElementById('saveJournalBtn').addEventListener('click', () => {
-      const val = document.getElementById('journalTextInput').value.trim();
-      if (!val) return;
-      STATE.memories.push({
-        id: Date.now(),
-        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
-        text: val
-      });
-      localStorage.setItem('shibhu_memories', JSON.stringify(STATE.memories));
-      document.getElementById('journalTextInput').value = '';
-      closeAllModals();
-      showToast('Journal note Yaadein me save ho gaya!');
-      renderMemories();
+      if (STATE.voiceEnabled) {
+        showToast('🔊 Sibu Voice ON');
+        speakText(`Haan ${STATE.userName}, main Sibu bol rahi hoon! Batao kya kaam hai?`, true);
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        STATE.isSpeaking = false;
+        showToast('🔇 Sibu Voice Muted');
+      }
     });
 
-    // Notification Bell & Clear Chat
     document.getElementById('openNotifBtn').addEventListener('click', () => {
       document.getElementById('notifBadge').classList.add('hidden');
       showToast('Sibu ready hai! Mic dabakar Hinglish me baat karein.');
+      speakText(`Namaste ${STATE.userName}! Main Sibu hoon, aapki kya madad karoon?`);
     });
 
     document.getElementById('clearChatBtn').addEventListener('click', () => {
