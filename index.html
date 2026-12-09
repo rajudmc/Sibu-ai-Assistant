@@ -775,7 +775,7 @@
       if (STATE.apiKey && STATE.apiKey.trim().length > 10) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
         title.textContent = 'Sibu Pro Active • Unlimited AI & Vision';
-        sub.textContent = 'Gemini 2.5 Flash Voice & Vision connected';
+        sub.textContent = `Gemini (${STATE.activeModel || '3.5 Flash Lite'}) Voice & Vision connected`;
         btnText.textContent = 'Manage';
         iconWrap.className = 'w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-400/25 flex items-center justify-center shrink-0';
         lockIcon.className = 'fa-solid fa-shield-check text-xs';
@@ -1388,34 +1388,81 @@
     document.getElementById('voiceOrbBtn').addEventListener('click', toggleVoiceListening);
     document.getElementById('bottomMicBtn').addEventListener('click', toggleVoiceListening);
 
-    /* ---------------- REAL GEMINI 2.5 FLASH API & CONTEXTUAL MEMORY ---------------- */
+    /* ---------------- REAL GEMINI API (3.5-FLASH-LITE + FALLBACK) & CONTEXTUAL MEMORY ---------------- */
+    const GEMINI_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash-lite'
+    ];
+
+    async function callGeminiWithFallback(cleanKey, payload) {
+      const orderedModels = STATE.activeModel
+        ? [STATE.activeModel, ...GEMINI_MODELS.filter(m => m !== STATE.activeModel)]
+        : GEMINI_MODELS;
+
+      let lastError = 'API request failed';
+
+      for (const modelName of orderedModels) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }
+          );
+          const data = await res.json();
+
+          if (res.ok && !data.error) {
+            if (STATE.activeModel !== modelName) {
+              STATE.activeModel = modelName;
+              persistState();
+            }
+            return { ok: true, data, model: modelName };
+          }
+
+          const errMsg = data?.error?.message || `HTTP ${res.status}`;
+          lastError = errMsg;
+
+          // If model is deprecated, unavailable, or 404, automatically try the next fallback model
+          if (
+            res.status === 404 ||
+            /no longer available|not found|not supported|deprecated/i.test(errMsg)
+          ) {
+            continue;
+          }
+
+          // For invalid API key or quota errors, return immediately
+          return { ok: false, error: errMsg };
+        } catch (err) {
+          lastError = 'Network error — internet connection check karein.';
+        }
+      }
+
+      return { ok: false, error: lastError };
+    }
+
     async function verifyGeminiApiKey(keyToTest) {
       const cleanKey = (keyToTest || '').trim();
       if (!cleanKey) {
         return { ok: false, message: 'Kripya pehle Gemini API key paste karein.' };
       }
 
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
-              generationConfig: { maxOutputTokens: 8 }
-            })
-          }
-        );
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          const errMsg = data?.error?.message || `HTTP ${res.status}`;
-          return { ok: false, message: `Invalid Key ya Quota Error: ${errMsg}` };
-        }
-        return { ok: true, message: 'API Key verified! Sibu Pro ab 100% active hai.' };
-      } catch (err) {
-        return { ok: false, message: 'Network error — internet connection check karein.' };
+      STATE.activeModel = '';
+      const result = await callGeminiWithFallback(cleanKey, {
+        contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
+        generationConfig: { maxOutputTokens: 8 }
+      });
+
+      if (!result.ok) {
+        return { ok: false, message: `Invalid Key ya Quota Error: ${result.error}` };
       }
+
+      return {
+        ok: true,
+        message: `API Key verified (${result.model})! Sibu Pro ab 100% active hai.`
+      };
     }
 
     function autoExtractMemory(userText) {
@@ -1505,23 +1552,15 @@ Strict Instructions:
           recentTurns.push({ role: 'user', parts: currentParts });
         }
 
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: recentTurns
-            })
-          }
-        );
+        const result = await callGeminiWithFallback(key, {
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: recentTurns
+        });
 
-        const data = await response.json();
-        if (!response.ok || data.error) {
-          return `API Error: ${data?.error?.message || 'Key invalid hai'}. Kripya Settings me apni Gemini API key check karein.`;
+        if (!result.ok) {
+          return `API Error: ${result.error}. Kripya Settings me apni Gemini API key check karein.`;
         }
-        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf karna dost, mujhe samajh nahi aaya. Ek baar phir bolein?';
+        return result.data.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf karna dost, mujhe samajh nahi aaya. Ek baar phir bolein?';
       } catch (err) {
         return 'Network issue lag raha hai dost. Apna internet connection check karein.';
       }
